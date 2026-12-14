@@ -410,3 +410,38 @@ export function ddLiftTrends(logs: DDLog[]): DDLiftTrend[] {
     .map(([exercise, xs]) => ({ exercise, first: xs[0]!.top, latest: xs.at(-1)!.top, times: xs.length }))
     .sort((a, b) => b.latest - b.first - (a.latest - a.first));
 }
+
+export interface NewBest {
+  exercise: string;
+  weight: number;
+  was: number;
+}
+
+/**
+ * Weights that beat every earlier log of the same exercise (names compared
+ * without case or extra spaces). The first time an exercise is logged sets
+ * the mark; it isn't a "best" yet.
+ */
+export function newBests(rows: DDExerciseRow[] | undefined, history: DDLog[]): NewBest[] {
+  const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+  const best = new Map<string, number>();
+  for (const log of history) {
+    for (const r of log.rows ?? []) {
+      if (r.weight === undefined || !r.exercise.trim()) continue;
+      const k = key(r.exercise);
+      best.set(k, Math.max(best.get(k) ?? 0, r.weight));
+    }
+  }
+  const out: NewBest[] = [];
+  const seen = new Set<string>();
+  for (const r of rows ?? []) {
+    if (r.weight === undefined || !r.exercise.trim()) continue;
+    const k = key(r.exercise);
+    const was = best.get(k);
+    if (was !== undefined && r.weight > was && !seen.has(k)) {
+      out.push({ exercise: r.exercise.trim(), weight: r.weight, was });
+      seen.add(k);
+    }
+  }
+  return out;
+}

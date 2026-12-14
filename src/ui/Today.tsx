@@ -29,7 +29,7 @@ import { WeighInForm } from './WeighInForm';
 import { WeekStrip } from './WeekStrip';
 import { FuelCard } from './FuelCard';
 import { pushDay } from '../programs/push';
-import { ymd } from '../programs/digDeeper';
+import { ymd, type NewBest } from '../programs/digDeeper';
 
 /** Everything Today needs to show a Dig Deeper day instead of a COLOSSUS session. */
 export interface TodayProgramProps {
@@ -69,6 +69,9 @@ export interface TodayProps {
   events?: { label: string; date: string }[];
   profile: UserProfile;
   onOpenFood: () => void;
+  /** Weights that just beat every earlier log — shown once, at the top. */
+  newBests?: NewBest[];
+  onDismissNewBests?: () => void;
   onSwapExercise: (slotId: string, newExerciseId: string) => void;
   loadSwapCandidates: (slotId: string) => Promise<SwapCandidate[]>;
 }
@@ -94,6 +97,8 @@ export function Today({
   events,
   profile,
   onOpenFood,
+  newBests,
+  onDismissNewBests,
   onSwapExercise,
   loadSwapCandidates,
 }: TodayProps) {
@@ -142,6 +147,22 @@ export function Today({
           </span>
         )}
       </header>
+      {newBests && newBests.length > 0 && (
+        <section className="pr-card" role="status">
+          <div className="pr-card__eyebrow">New best{newBests.length > 1 ? 's' : ''}</div>
+          {newBests.map((b) => (
+            <div key={b.exercise} className="pr-card__row">
+              <span>{b.exercise}</span>
+              <span data-numeric>
+                {b.weight} lb <span className="pr-card__was">(was {b.was})</span>
+              </span>
+            </div>
+          ))}
+          <button className="btn btn--text pr-card__ok" onClick={onDismissNewBests}>
+            Nice
+          </button>
+        </section>
+      )}
       <WeekStrip now={Date.now()} />
       <Countdowns
         now={Date.now()}

@@ -38,6 +38,7 @@ import { askCoach } from './ai/client';
 import { buildReadinessPrompt } from './ai/prompts';
 import { PILLAR_SESSIONS } from './pillars/library';
 import { FoodLog } from './ui/FoodLog';
+import { newBests, type NewBest } from './programs/digDeeper';
 import { upgradeGyms } from './config/gyms';
 import { DigDeeperLog } from './ui/DigDeeperLog';
 import { clearTimer, timerMinutes } from './ui/DigDeeperToday';
@@ -135,6 +136,7 @@ export default function App() {
   const [lastTab, setLastTab] = useState<Tab>('today');
   const [error, setError] = useState<string | undefined>();
   const [coachNote, setCoachNote] = useState<string | undefined>();
+  const [newBestsAlert, setNewBestsAlert] = useState<NewBest[] | undefined>();
   const [cueWord, setCueWord] = useState<string | undefined>();
   const [fullPrescription, setFullPrescription] = useState<TodayState['prescription'] | undefined>();
   // Dig Deeper mode: the program's plan, today's readiness answer, and what's being logged or played.
@@ -357,6 +359,8 @@ export default function App() {
 
   async function handleProgramLog(input: WorkoutLogInput) {
     if (!profile) return;
+    const bests = newBests(input.rows, program?.logs ?? []);
+    setNewBestsAlert(bests.length ? bests : undefined);
     await logWorkout(input, Date.now());
     clearTimer();
     setDdLogTarget(undefined);
@@ -556,6 +560,8 @@ export default function App() {
         events={profile.events}
         profile={profile}
         onOpenFood={() => setScreen('food')}
+        newBests={newBestsAlert}
+        onDismissNewBests={() => setNewBestsAlert(undefined)}
         onSwapExercise={(slotId, exerciseId) => void handleSwapExercise(slotId, exerciseId)}
         loadSwapCandidates={handleLoadSwapCandidates}
       />,

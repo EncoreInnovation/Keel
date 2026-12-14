@@ -5,7 +5,8 @@
  * or switching apps mid-interval doesn't stretch the session: coming back
  * shows exactly where you'd be. Beeps mark every change (a higher tone when
  * work starts, a lower one for rest) with a three-second countdown before it,
- * and the screen stays awake for the whole thing.
+ * and the screen stays awake for the whole thing. The voice coach says each
+ * segment out loud ("Push. Level 9. One minute.") with a 10-second warning.
  *
  * At the end a progressive program asks how it felt — that rating is what
  * moves you to the next session or repeats this one. Ending early counts as
@@ -17,6 +18,7 @@ import type { FinisherRating } from '../engine/types';
 import { totalSeconds, RATING_LABEL, type FinisherResult, type FinisherSession } from '../programs/finishers';
 import { playRestCountdownTick, playRestEnd, playRestStart, primeAudio } from './audio';
 import { acquireWakeLock, type WakeLockHandle } from './wakeLock';
+import { primeVoice, setVoiceOn, speak, spokenSegment, spokenWarning, voiceOn } from './voice';
 
 export interface IntervalPlayerProps {
   session: FinisherSession;
@@ -39,6 +41,7 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
   const [now, setNow] = useState(() => Date.now());
   const [ended, setEnded] = useState<{ elapsedSec: number; completed: boolean } | undefined>();
   const [baseLevel, setBaseLevel] = useState(askBaseLevel);
+  const [voice, setVoice] = useState(voiceOn);
   const lastSecond = useRef<number | undefined>();
   const lastIndex = useRef<number>(-1);
   const wake = useRef<WakeLockHandle | undefined>();
@@ -78,21 +81,27 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
     if (!running || pausedAt !== undefined) return;
     if (elapsedSec >= total) {
       playRestEnd();
+      speak('Done. Nice work.');
       void wake.current?.release();
       setEnded({ elapsedSec: total, completed: true });
       return;
     }
     if (lastIndex.current !== index) {
-      if (lastIndex.current !== -1) (seg.rest ? playRestStart : playRestEnd)();
+      if (lastIndex.current !== -1) {
+        (seg.rest ? playRestStart : playRestEnd)();
+        speak(spokenSegment(seg));
+      }
       lastIndex.current = index;
     }
     const whole = Math.ceil(left);
     if (whole <= 3 && whole >= 1 && lastSecond.current !== whole) playRestCountdownTick();
+    if (whole === 10 && seg.seconds >= 30 && lastSecond.current !== whole) speak(spokenWarning(next));
     lastSecond.current = whole;
-  }, [running, pausedAt, elapsedSec, total, index, left, seg.rest]);
+  }, [running, pausedAt, elapsedSec, total, index, left, seg, next]);
 
   const start = async () => {
     primeAudio();
+    primeVoice(spokenSegment(session.segments[0]!));
     wake.current = await acquireWakeLock();
     const t = Date.now();
     setNow(t);
@@ -229,6 +238,16 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
           End
         </button>
       </div>
+      <button
+        className="interval__voice"
+        aria-pressed={voice}
+        onClick={() => {
+          setVoiceOn(!voice);
+          setVoice(!voice);
+        }}
+      >
+        <i aria-hidden="true" /> Voice coach {voice ? 'on' : 'off'}
+      </button>
     </div>
   );
 }

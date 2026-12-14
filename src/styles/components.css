@@ -3360,3 +3360,71 @@ textarea.food__input {
   opacity: 0.45;
 }
 .settings-macro { display: flex; flex-direction: column; gap: 4px; }
+
+.interval__voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.interval__voice i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.interval__voice[aria-pressed='true'] i {
+  background: var(--accent);
+}
+
+.interval__controls .btn--ghost:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* New best — gold, the achievement colour. */
+.pr-card {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--on-gold);
+  text-align: left;
+}
+
+.pr-card__eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.pr-card__row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.pr-card__was {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.pr-card__ok {
+  align-self: flex-end;
+  min-height: 36px;
+  color: var(--on-gold);
+}
