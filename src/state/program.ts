@@ -227,6 +227,8 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   mark('hipflow-pm', pillarCount('hipflow') > 0);
   mark('unlock', pillarCount('unlock') > 0);
   mark('control-pm', pillarCount('control') > 0);
+  mark('shiftprep', pillarCount('shiftprep') > 0);
+  mark('unwind', pillarCount('unwind') > 0);
 
   return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits };
 }

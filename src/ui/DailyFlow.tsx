@@ -64,7 +64,7 @@ export function DailyFlow({ today, onRun, onTick }: DailyFlowProps) {
       <h2 className="flow__heading">Today’s order</h2>
       {flow.note && <p className="flow__note">{flow.note}</p>}
       <Section title="Morning" items={flow.am} done={done} onRun={onRun} onTick={onTick} />
-      <Section title="Night off" items={flow.pm} done={done} onRun={onRun} onTick={onTick} />
+      <Section title={flow.pmTitle} items={flow.pm} done={done} onRun={onRun} onTick={onTick} />
     </section>
   );
 }

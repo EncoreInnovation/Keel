@@ -17,6 +17,7 @@ import { PROTOCOLS } from '../ui/BreathPacer';
 import type { PillarSession } from './types';
 import { pelvicFloorSession } from './pelvicFloor';
 import { cooldownSession, warmupSession } from './warmCool';
+import { SHIFT_PREP, UNWIND } from './shift';
 
 /**
  * Morning up-regulation, for early sessions. Daylight in the first hour after
@@ -427,6 +428,7 @@ const CONTROL: PillarSession = {
 export const PILLAR_GROUPS: { title: string; kinds: PillarSession['kind'][] }[] = [
   { title: 'Daily', kinds: ['pelvic', 'sigh'] },
   { title: 'Before you train', kinds: ['warmup', 'activate', 'unlock'] },
+  { title: 'Bartending nights', kinds: ['shiftprep', 'unwind'] },
   { title: 'Hips, core & stamina', kinds: ['hipflow', 'control'] },
   { title: 'Fix your posture', kinds: ['realign'] },
   { title: 'Calm down', kinds: ['reset', 'resonance'] },
@@ -447,6 +449,8 @@ export const PILLAR_SESSIONS: Record<PillarSession['kind'], PillarSession> = {
   // Total-body versions; the daily flow opens the one matched to the day's focus.
   warmup: warmupSession('total'),
   cooldown: cooldownSession('total'),
+  shiftprep: SHIFT_PREP,
+  unwind: UNWIND,
   control: CONTROL,
   hipflow: HIP_FLOW,
   realign: REALIGN,

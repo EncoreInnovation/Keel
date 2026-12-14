@@ -73,6 +73,11 @@ export function warmupSession(focus: TrainingFocus = 'total'): PillarSession {
       '30 s low bounce, 30 s rest, 4 rounds. Calves sore or knees cranky? 4 minutes on the stair climber or bike instead.',
       240,
     ),
+    move(
+      'Massage gun (optional)',
+      `15–20 s on each of today’s muscles — ${GUN_TARGETS[focus]}. Low speed, keep it moving. Loosens without costing strength.`,
+      60,
+    ),
     { type: 'breath', protocol: NINETY_NINETY, cycles: 5 },
     move('Dead bugs', '2 × 8 per side, lower back pressed into the floor.', 60),
     move('Wall slides', '2 × 10, back and arms against the wall, ribs down.', 45),
@@ -92,11 +97,20 @@ export function warmupSession(focus: TrainingFocus = 'total'): PillarSession {
   };
 }
 
+const GUN_TARGETS: Record<TrainingFocus, string> = {
+  upper: 'chest, lats, shoulders, upper back',
+  lower: 'quads, glutes, hamstrings, calves',
+  total: 'quads, glutes, lats, chest',
+  cardio: 'calves, quads, glutes',
+};
+
+const GUN = ' Or the massage gun: 30–60 s a muscle, slow, never on bone, joints or the spine.';
+
 const ROLL: Record<TrainingFocus, MoveStep> = {
-  upper: move('Foam roll: upper back and lats', 'Slow passes, pause 10 s on any tender spot. Arms crossed for the upper back.', 90),
-  lower: move('Foam roll: quads, glutes, calves', 'About 40 s each, slow passes, pause on tender spots.', 120),
-  total: move('Foam roll: upper back, glutes, quads', 'About 40 s each, slow passes.', 120),
-  cardio: move('Foam roll: calves, quads, glutes', 'Calves first — they take every landing.', 120),
+  upper: move('Roll: upper back and lats', 'Foam roller, slow passes, pause 10 s on any tender spot. Arms crossed for the upper back.' + GUN, 90),
+  lower: move('Roll: quads, glutes, calves', 'Foam roller, about 40 s each, slow passes, pause on tender spots.' + GUN, 120),
+  total: move('Roll: upper back, glutes, quads', 'Foam roller, about 40 s each, slow passes.' + GUN, 120),
+  cardio: move('Roll: calves, quads, glutes', 'Calves first — they take every landing.' + GUN, 120),
 };
 
 const STRETCH = {

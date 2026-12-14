@@ -65,7 +65,7 @@ export function focusFor(workoutId: string): TrainingFocus {
 }
 
 export type FlowAction =
-  | { kind: 'pillar'; pillar: 'warmup' | 'cooldown' | 'pelvic' | 'hipflow' | 'unlock' | 'control'; focus?: TrainingFocus }
+  | { kind: 'pillar'; pillar: 'warmup' | 'cooldown' | 'pelvic' | 'hipflow' | 'unlock' | 'control' | 'shiftprep' | 'unwind'; focus?: TrainingFocus }
   | { kind: 'dd' }
   | { kind: 'max30' }
   | { kind: 'finisher'; finisher: 'stairs' | 'rope' | 'sauna'; steadyMinutes?: number }
@@ -100,11 +100,14 @@ export interface DailyFlow {
   push?: PushDay;
   am: FlowItem[];
   pm: FlowItem[];
+  /** What the evening is: a night off, or a bartending shift. */
+  pmTitle: 'Night off' | 'Work night';
   /** One line for the top of the card: the phase's focus, or a swap for a wiped-out day. */
   note?: string;
 }
 
-const PM_NIGHTS_OFF = new Set([1, 2, 3]); // Mon, Tue, Wed — Thu–Sat are work nights
+const PM_NIGHTS_OFF = new Set([1, 2, 3]); // Mon, Tue, Wed
+const WORK_NIGHTS = new Set([4, 5, 6]); // Thu, Fri, Sat — bartending
 
 export function dailyFlow(input: FlowInput): DailyFlow {
   const push = pushDay(input.date);
@@ -228,6 +231,20 @@ export function dailyFlow(input: FlowInput): DailyFlow {
     am.push({ id: 'pelvic', title: 'Shake + creatine, then Pelvic Floor', detail: 'Protein within the hour; Kegel holds while you drink it.', minutes: 7, action: { kind: 'pillar', pillar: 'pelvic' } });
   }
 
+  // Bartending nights: a short prep before the shift and an unwind after it,
+  // every phase — standing all night is where the aches come from.
+  const workNight = WORK_NIGHTS.has(dow) && push?.day !== PUSH_DAYS;
+  if (workNight) {
+    pm.push({ id: 'shiftprep', title: 'Before your shift — Shift Prep', detail: 'Calves and glutes on, hips open, so the standing doesn’t land on your lower back.', minutes: 5, action: { kind: 'pillar', pillar: 'shiftprep' } });
+    pm.push({ id: 'unwind', title: 'After your shift — Unwind', detail: 'Roller or massage gun on the feet, calves and hips, legs up the wall, then breathe down for sleep.', minutes: 10, action: { kind: 'pillar', pillar: 'unwind' } });
+  }
+
+  // Taper nights off: no MAX:30 — Control and Hip Flow keep you loose and in control for the trip.
+  if (taper && PM_NIGHTS_OFF.has(dow) && push?.day !== PUSH_DAYS) {
+    pm.push({ id: 'control-pm', title: 'Control', detail: 'Trip-ready: breathing and pelvic-floor control.', minutes: 6, action: { kind: 'pillar', pillar: 'control' } });
+    pm.push({ id: 'hipflow-pm', title: 'Hip Flow', detail: 'Loose, smooth hips and a quiet lower back.', minutes: 11, action: { kind: 'pillar', pillar: 'hipflow' } });
+  }
+
   // Evening sessions: nights off only, from the Build phase, never in the taper.
   const twoADays = phase === 'build' || phase === 'peak' || !push;
   if (twoADays && !taper && PM_NIGHTS_OFF.has(dow)) {
@@ -247,6 +264,11 @@ export function dailyFlow(input: FlowInput): DailyFlow {
   if (input.readiness !== undefined && input.readiness <= 2 && am.length) {
     note = 'Wiped out today: swap the morning session for a 30–45 min incline walk and get to bed early. Back to full speed tomorrow.';
   }
-  if (push?.day === PUSH_DAYS) note = 'Day 40 — travel day. Light session if you want one, then pack. The ship sails tomorrow.';
-  return { push, am, pm, note };
+  if (taper && push?.day !== PUSH_DAYS && !(input.readiness !== undefined && input.readiness <= 2)) {
+    note += ' Trip-ready: 8 hours of sleep, go light on alcohol, Pelvic Floor and Control every day.';
+  }
+  if (push?.day === PUSH_DAYS) {
+    note = 'Day 40 — travel day. Light session if you want one, then pack. On the trip: a couple of drinks, not a lot; 5 minutes of Pelvic Floor a day; slow breathing when you need control.';
+  }
+  return { push, am, pm, pmTitle: workNight ? 'Work night' : 'Night off', note };
 }

@@ -54,8 +54,10 @@ describe('each day in order', () => {
     expect(mon.pm[0]!.title).toBe('MAX:30 — Cardio Challenge');
     const tue = dailyFlow({ ...base, date: '2026-12-22', ddWorkoutId: 'dc2' });
     expect(ids(tue, 'pm')).toEqual(['hipflow-pm', 'control-pm']);
-    // Thursday and Friday are work nights.
-    expect(dailyFlow({ ...base, date: '2026-12-24', ddWorkoutId: 'dc4' }).pm).toEqual([]);
+    // Thursday is a bartending night: the shift routines, not a workout.
+    const thu = dailyFlow({ ...base, date: '2026-12-24', ddWorkoutId: 'dc4' });
+    expect(thu.pmTitle).toBe('Work night');
+    expect(ids(thu, 'pm')).toEqual(['shiftprep', 'unwind']);
   });
 
   it('adds the beach add-on Tuesday and Thursday, and Thursday skips the finisher', () => {
@@ -81,9 +83,19 @@ describe('each day in order', () => {
 
   it('tapers: no MAX:30, steady stairs, lighter Dig Deeper', () => {
     const mon = dailyFlow({ ...base, date: '2027-01-18', ddWorkoutId: 'sd1' });
-    expect(mon.pm).toEqual([]);
+    expect(ids(mon, 'pm')).toEqual(['control-pm', 'hipflow-pm']);
+    expect(mon.note).toContain('Trip-ready');
     expect(ids(mon, 'am')).toContain('stairs-steady');
     expect(mon.am.find((i) => i.id === 'dd')!.detail).toContain('20% lighter');
+  });
+
+  it('puts Shift Prep and Unwind on every bartending night, Ignition included', () => {
+    for (const date of ['2026-12-17', '2026-12-18', '2026-12-19', '2027-01-08']) {
+      expect(ids(dailyFlow({ ...base, date }), 'pm')).toEqual(['shiftprep', 'unwind']);
+    }
+    // Not on nights off, and not on the travel day.
+    expect(ids(dailyFlow({ ...base, date: '2026-12-15', ddWorkoutId: 'dc2' }), 'pm')).not.toContain('shiftprep');
+    expect(ids(dailyFlow({ ...base, date: '2027-01-21' }), 'pm')).not.toContain('shiftprep');
   });
 
   it('swaps a wiped-out morning for an incline walk', () => {

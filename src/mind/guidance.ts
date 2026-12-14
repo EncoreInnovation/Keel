@@ -14,6 +14,12 @@ export interface Tip {
 
 export const COACHING_TIPS: Tip[] = [
   {
+    id: 'c-roll',
+    title: 'Roller and massage gun',
+    body: 'Both ease soreness and loosen a muscle for a while — they don’t build anything, and they don’t replace sleep and protein. Gun: low speed, keep it moving, never on bone, joints, the spine or the front of the neck. Before training it loosens without costing strength.',
+    source: 'Wiewelhove et al., Front Physiol 2019; Konrad et al., J Sports Sci Med 2020',
+  },
+  {
     id: 'protein',
     title: 'Protein first',
     body: 'Aim for about 1 g per pound of goal bodyweight — roughly 220–240 g a day. In a calorie deficit, high protein is what makes the weight you lose fat instead of muscle.',
@@ -109,6 +115,12 @@ export const SEXUAL_HEALTH_NOTES: Tip[] = [
     title: 'Train the pelvic floor',
     body: 'In trials, pelvic floor training restored or improved erections in most men with ED and gave most men with premature ejaculation control. Pelvic Floor daily (it moves from lying to standing as you progress), Control 3× a week for lasting longer, Hip Flow for the hips and lower back.',
     source: 'Dorey et al., BJU Int 2005; Pastore et al., Ther Adv Urol 2014; Myers & Smith, Physiotherapy 2019',
+  },
+  {
+    id: 't-trip',
+    title: 'Peak for the trip',
+    body: 'The last five days are a taper on purpose: fatigue and short sleep blunt erections and drive. Sleep 8 hours, keep drinking light — a couple is fine, a lot works against you — and do Pelvic Floor and Control every day. The fat lost and cardio done over the 40 days are what show up.',
+    source: 'Leproult & Van Cauter, JAMA 2011; Emanuele & Emanuele, Alcohol Health Res World 1998',
   },
   {
     id: 't-boosters',

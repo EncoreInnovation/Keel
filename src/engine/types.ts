@@ -256,6 +256,8 @@ export const PILLAR_KINDS = [
   'pelvic',
   'warmup',
   'cooldown',
+  'shiftprep',
+  'unwind',
   'control',
   'hipflow',
   'realign',
