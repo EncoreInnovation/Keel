@@ -37,6 +37,7 @@ import { acquireWakeLock, type WakeLockHandle } from './ui/wakeLock';
 import { askCoach } from './ai/client';
 import { buildReadinessPrompt } from './ai/prompts';
 import { PILLAR_SESSIONS } from './pillars/library';
+import { FoodLog } from './ui/FoodLog';
 import { upgradeGyms } from './config/gyms';
 import { DigDeeperLog } from './ui/DigDeeperLog';
 import { clearTimer, timerMinutes } from './ui/DigDeeperToday';
@@ -122,7 +123,8 @@ type Screen =
   | 'ddLog'
   | 'finisher'
   | 'max30'
-  | 'intimacyCheckin';
+  | 'intimacyCheckin'
+  | 'food';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('loading');
@@ -552,6 +554,8 @@ export default function App() {
         goalWeight={resolveGoals(profile, Date.now()).weight}
         birthday={resolveGoals(profile, Date.now()).birthday}
         events={profile.events}
+        profile={profile}
+        onOpenFood={() => setScreen('food')}
         onSwapExercise={(slotId, exerciseId) => void handleSwapExercise(slotId, exerciseId)}
         loadSwapCandidates={handleLoadSwapCandidates}
       />,
@@ -668,6 +672,10 @@ export default function App() {
 
   if (screen === 'intimacyCheckin') {
     return <IntimacyCheckin onSaved={back} onCancel={back} />;
+  }
+
+  if (screen === 'food') {
+    return <FoodLog onBack={back} />;
   }
 
   if (screen === 'askCoach') {

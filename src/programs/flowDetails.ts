@@ -23,6 +23,7 @@ import {
   stairSteady,
   type FinisherSession,
 } from './finishers';
+import { STYLES, type AddOn } from './physique';
 import type { FlowItem } from './push';
 
 export interface DetailContext {
@@ -35,6 +36,8 @@ export interface DetailContext {
   saunaVisits: number;
   /** Taper week: Dig Deeper about 20% lighter. */
   taper?: boolean;
+  /** The physique style's Tue/Thu add-on. */
+  addOn?: AddOn;
 }
 
 export function clock(seconds: number): string {
@@ -125,13 +128,7 @@ export function flowDetails(item: FlowItem, ctx: DetailContext): string[] {
   // Steps with nothing to run: the details are the how-to.
   switch (item.id) {
     case 'beach':
-      return [
-        'Lateral raises ×15: light, slow, stop at shoulder height.',
-        'Face pulls ×15: rope to the forehead, elbows high, squeeze the upper back.',
-        'Curls ×12 + rope pushdowns ×12: back to back, no rest between.',
-        'Stomach vacuums 3 × 20 s: breathe all the way out, pull the belly button in, hold.',
-        '3 rounds, about a minute of rest between rounds.',
-      ];
+      return (ctx.addOn ?? STYLES.model.addOn).lines;
     case 'walk':
       return [
         'Treadmill at a steep incline, a pace you can talk at — hands off the rails.',

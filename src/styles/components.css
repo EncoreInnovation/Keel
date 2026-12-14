@@ -2631,11 +2631,19 @@ button.countdowns__tile {
 }
 
 .countdowns__tile--event {
-  border-color: rgba(240, 161, 61, 0.55);
+  border-color: var(--accent);
 }
 
 .countdowns__tile--event .countdowns__days {
-  color: #f0a13d;
+  color: var(--accent);
+}
+
+.countdowns__tile--q4 {
+  border-color: var(--line);
+}
+
+.countdowns__tile--q4 .countdowns__days {
+  color: var(--text);
 }
 
 /* ---------------- Today's order ---------------- */
@@ -2935,3 +2943,420 @@ button.countdowns__tile {
 .flow__more li + li {
   margin-top: 6px;
 }
+
+/* ---------------- Fuel ---------------- */
+
+.fuel {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.fuel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.fuel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.fuel__style {
+  color: var(--accent);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.fuel__rings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.fuel__ring {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.fuel__ring-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.fuel__ring-value {
+  font-family: var(--font-num);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.fuel__ring-label,
+.fuel__ring-of {
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+}
+
+.fuel__bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+}
+
+.fuel__bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fuel__bar-label {
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.fuel__bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.fuel__bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--data);
+}
+
+.fuel__bar-value {
+  font-size: var(--fs-micro);
+}
+
+.fuel__note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+}
+
+.fuel__note--warn {
+  color: var(--data-3);
+}
+
+.fuel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fuel__chip {
+  min-height: 32px;
+  padding: 0 var(--s3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+}
+
+.fuel__chip--done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.fuel__edit,
+.food__search {
+  display: flex;
+  gap: var(--s2);
+}
+
+.fuel__edit input,
+.food__search input,
+.food__input,
+.food__grams input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+textarea.food__input {
+  padding: var(--s2) var(--s3);
+  resize: vertical;
+}
+
+.fuel__micros-toggle {
+  align-self: flex-start;
+  color: var(--data);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.fuel__micros {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fuel__micro {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+}
+
+.fuel__micro::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: 6px 8px 0 0;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.fuel__micro > span:first-child {
+  flex: 1;
+}
+
+.fuel__micro--good::before { background: var(--data-1); }
+.fuel__micro--low::before { background: var(--data-3); }
+.fuel__micro--over::before { background: var(--warn); }
+
+.fuel__log {
+  max-width: none;
+  min-height: var(--tap);
+}
+
+/* ---------------- Food log ---------------- */
+
+.food {
+  justify-content: flex-start;
+  gap: var(--s3);
+}
+
+.food__today {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.food__tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.food__panel,
+.food__list {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  text-align: left;
+}
+
+.food__flash {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.food__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.food__row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.food__name {
+  font-weight: 600;
+}
+
+.food__brand {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.food__macros {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.food__x {
+  min-width: 36px;
+  color: var(--text-dim);
+  font-size: 1.25rem;
+}
+
+.food__save {
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.food__hint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.food__pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.food__grams {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+}
+
+.food__amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.food__quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+/* ---------------- Brand header + week strip ---------------- */
+
+.today__brand {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.today__brand-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.today__brand-day {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.week {
+  width: 100%;
+  max-width: 24rem;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.week__label {
+  color: var(--text-dim);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.week__dot {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--text-dim);
+  font-family: var(--font-num);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.week__day--done .week__dot,
+.week__day--today-done .week__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.week__day--today .week__label,
+.week__day--today-done .week__label {
+  color: var(--text);
+}
+
+.week__day--today .week__dot {
+  border: 2px solid var(--accent);
+  color: var(--text);
+}
+
+.week__day--today-done .week__dot {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+}
+
+.week__day--missed .week__dot {
+  opacity: 0.45;
+}
+.settings-macro { display: flex; flex-direction: column; gap: 4px; }

@@ -27,6 +27,8 @@ import {
 import { runExclusive } from './mutex';
 import { ddSideSets, type DDLog } from '../programs/digDeeper';
 import type { IntimacyLog } from '../engine/intimacy';
+import { DEFAULT_MEALS, type FoodEntry, type SavedMeal } from '../engine/nutrition';
+import type { HabitDay } from '../engine/habits';
 import type {
   Block,
   BodyMetricLog,
@@ -440,6 +442,53 @@ export function getPhysiquePhoto(physiqueLogId: string, view: PhysiqueView): Pro
  * Export / import — the whole point of local-first with no account
  * ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ *
+ * Nutrition and daily habits
+ * ------------------------------------------------------------------ */
+
+export function getFoodEntries(): Promise<FoodEntry[]> {
+  return readKey<FoodEntry[]>(STORAGE_KEYS.nutritionLogs).then((v) => v ?? []);
+}
+
+export function addFoodEntries(entries: FoodEntry[]): Promise<FoodEntry[]> {
+  return runExclusive('nutritionLogs', async () => {
+    const logs = (await readKey<FoodEntry[]>(STORAGE_KEYS.nutritionLogs)) ?? [];
+    const next = [...logs, ...entries].sort((a, b) => a.at - b.at);
+    await writeKey(STORAGE_KEYS.nutritionLogs, next);
+    return next;
+  });
+}
+
+export function deleteFoodEntry(id: string): Promise<FoodEntry[]> {
+  return runExclusive('nutritionLogs', async () => {
+    const next = ((await readKey<FoodEntry[]>(STORAGE_KEYS.nutritionLogs)) ?? []).filter((e) => e.id !== id);
+    await writeKey(STORAGE_KEYS.nutritionLogs, next);
+    return next;
+  });
+}
+
+export async function getSavedMeals(): Promise<SavedMeal[]> {
+  const meals = await readKey<SavedMeal[]>(STORAGE_KEYS.savedMeals);
+  return meals ?? DEFAULT_MEALS;
+}
+
+export function saveMeals(meals: SavedMeal[]): Promise<void> {
+  return writeKey(STORAGE_KEYS.savedMeals, meals);
+}
+
+export async function getHabits(): Promise<Record<string, HabitDay>> {
+  return (await readKey<Record<string, HabitDay>>(STORAGE_KEYS.habits)) ?? {};
+}
+
+export function updateHabits(date: string, patch: Partial<HabitDay>): Promise<HabitDay> {
+  return runExclusive('habits', async () => {
+    const all = (await readKey<Record<string, HabitDay>>(STORAGE_KEYS.habits)) ?? {};
+    const day = { ...all[date], ...patch };
+    await writeKey(STORAGE_KEYS.habits, { ...all, [date]: day });
+    return day;
+  });
+}
+
 export interface KeelExport {
   schemaVersion: number;
   exportedAt: number;
@@ -461,6 +510,10 @@ export interface KeelExport {
   programLogs?: DDLog[];
   /** Private check-ins. In your own backup file only. Optional for older exports. */
   intimacyLogs?: IntimacyLog[];
+  /** Food log, saved meals and daily habits. Optional for older exports. */
+  nutritionLogs?: FoodEntry[];
+  savedMeals?: SavedMeal[];
+  habits?: Record<string, HabitDay>;
 }
 
 export async function exportAll(now: number): Promise<KeelExport> {
@@ -492,6 +545,9 @@ export async function exportAll(now: number): Promise<KeelExport> {
   const physiqueLogs = await getPhysiqueLogs();
   const programLogs = await getProgramLogs();
   const intimacyLogs = await getIntimacyLogs();
+  const nutritionLogs = await getFoodEntries();
+  const savedMeals = await readKey<SavedMeal[]>(STORAGE_KEYS.savedMeals);
+  const habits = await getHabits();
 
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -510,6 +566,9 @@ export async function exportAll(now: number): Promise<KeelExport> {
     physiqueLogs,
     programLogs,
     intimacyLogs,
+    nutritionLogs,
+    savedMeals,
+    habits,
   };
 }
 
@@ -548,5 +607,8 @@ export async function importAll(data: KeelExport): Promise<void> {
     writeKey(STORAGE_KEYS.physiqueLogs, data.physiqueLogs ?? []),
     writeKey(STORAGE_KEYS.programLogs, data.programLogs ?? []),
     writeKey(STORAGE_KEYS.intimacyLogs, data.intimacyLogs ?? []),
+    writeKey(STORAGE_KEYS.nutritionLogs, data.nutritionLogs ?? []),
+    setOrClear(STORAGE_KEYS.savedMeals, data.savedMeals),
+    writeKey(STORAGE_KEYS.habits, data.habits ?? {}),
   ]);
 }

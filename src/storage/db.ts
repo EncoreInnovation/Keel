@@ -35,6 +35,12 @@ export const STORAGE_KEYS = {
   programReadiness: 'program:readiness',
   /** Private monthly erection/control check-ins — on-device only. */
   intimacyLogs: 'intimacy:logs',
+  /** Every food logged, all days. */
+  nutritionLogs: 'nutrition:logs',
+  /** One-tap meals; seeded from the cruise plan the first time they're read. */
+  savedMeals: 'nutrition:meals',
+  /** Daily non-negotiables (water, steps, sleep), by date. */
+  habits: 'habits',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

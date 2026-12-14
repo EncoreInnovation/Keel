@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import type { BodyMetricLog, Exercise, Gym, GymId, PillarKind, PrescribedSession } from '../engine/types';
+import type { BodyMetricLog, Exercise, Gym, GymId, PillarKind, PrescribedSession, UserProfile } from '../engine/types';
 import { currentStreak, sessionsThisWeek } from '../engine/streak';
 import { CATALOG } from '../../catalog/exercises';
 import type { Recommendation } from '../pillars/recommend';
@@ -26,6 +26,10 @@ import { programDay, type ProgramState } from '../state/program';
 import { parseYmd } from '../programs/digDeeper';
 import { Countdowns } from './Countdowns';
 import { WeighInForm } from './WeighInForm';
+import { WeekStrip } from './WeekStrip';
+import { FuelCard } from './FuelCard';
+import { pushDay } from '../programs/push';
+import { ymd } from '../programs/digDeeper';
 
 /** Everything Today needs to show a Dig Deeper day instead of a COLOSSUS session. */
 export interface TodayProgramProps {
@@ -63,6 +67,8 @@ export interface TodayProps {
   goalWeight: number;
   birthday: { month: number; day: number };
   events?: { label: string; date: string }[];
+  profile: UserProfile;
+  onOpenFood: () => void;
   onSwapExercise: (slotId: string, newExerciseId: string) => void;
   loadSwapCandidates: (slotId: string) => Promise<SwapCandidate[]>;
 }
@@ -86,9 +92,12 @@ export function Today({
   goalWeight,
   birthday,
   events,
+  profile,
+  onOpenFood,
   onSwapExercise,
   loadSwapCandidates,
 }: TodayProps) {
+  const push = pushDay(ymd(new Date()));
   const [streak, setStreak] = useState(0);
   const [weekCount, setWeekCount] = useState(0);
   const [showWeighIn, setShowWeighIn] = useState(false);
@@ -125,6 +134,15 @@ export function Today({
 
   return (
     <div className="today">
+      <header className="today__brand">
+        <h1 className="today__brand-name">Colossus</h1>
+        {push && (
+          <span className="today__brand-day">
+            Day {push.day} of 40 · {push.phase.name}
+          </span>
+        )}
+      </header>
+      <WeekStrip now={Date.now()} />
       <Countdowns
         now={Date.now()}
         birthday={birthday}
@@ -150,6 +168,8 @@ export function Today({
           <div className="placeholder__body">Front, side, back — the change the mirror hides week to week.</div>
         </button>
       )}
+
+      <FuelCard profile={profile} now={Date.now()} onOpenFood={onOpenFood} />
 
       {program ? (
         <>

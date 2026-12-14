@@ -19,7 +19,8 @@ export interface CountdownsProps {
 
 export function Countdowns({ now, birthday, events, poundsToGo, onSelect }: CountdownsProps) {
   const sub = (c: Countdown) => {
-    if (c.id === 'q4' && poundsToGo !== undefined) {
+    const goalTile = events?.length ? c.id.startsWith('event') && c.label === events[0]!.label : c.id === 'q4';
+    if (goalTile && poundsToGo !== undefined) {
       return poundsToGo > 0 ? `${Math.round(poundsToGo * 10) / 10} lb to go` : 'Weight goal hit';
     }
     return dateLabel(c.date);

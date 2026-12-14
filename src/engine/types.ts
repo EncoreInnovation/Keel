@@ -573,6 +573,10 @@ export interface UserProfile {
   program?: ProgramSettings;
   /** Stair-climber level where a steady pace feels 6/10; every session is set from it. */
   stairBaseLevel?: number;
+  /** The look being built — sets the macro split and the Tue/Thu add-on. */
+  physiqueStyle?: import('../programs/physique').PhysiqueStyle;
+  /** Hand-set grams that replace the style's numbers. */
+  macroOverrides?: { protein?: number; carbs?: number; fat?: number };
   /** Which one-time profile upgrades have run (see `upgradeGyms`). */
   inventoryRev?: number;
   /**

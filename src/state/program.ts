@@ -9,6 +9,7 @@ import type { ConditioningLog, Exercise, Gym, Muscle, MuscleMap, ProgramSettings
 import type { ProgramDay } from './recommendations';
 import { computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, parseYmd, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
 import { flowDetails } from '../programs/flowDetails';
+import { styleDef } from '../programs/physique';
 import { dailyFlow, type DailyFlow } from '../programs/push';
 import { MAX30_ID_PREFIX, MAX30_START, MAX30_WORKOUTS, max30Id, nextMax30, type Max30Workout } from '../programs/max30';
 import {
@@ -211,6 +212,7 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
     saunaMinutes: Math.round(totalSeconds(saunaSession(visits)) / 60),
     calvesTired: recovery.calves < 0.5,
     readiness,
+    addOn: styleDef(profile.physiqueStyle).addOn,
   });
 
   // What's already done today, from the logs.
@@ -240,7 +242,7 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   mark('shiftprep', pillarCount('shiftprep') > 0);
   mark('unwind', pillarCount('unwind') > 0);
 
-  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper' };
+  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper', addOn: styleDef(profile.physiqueStyle).addOn };
   const details = Object.fromEntries([...flow.am, ...flow.pm].map((item) => [item.id, flowDetails(item, ctx)]));
 
   return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits, details, bodyweightLb };

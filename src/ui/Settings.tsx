@@ -18,6 +18,7 @@ import { resolveGoals } from '../engine/goals';
 import { programSettings } from '../state/program';
 import { DEFAULT_STAIR_BASE } from '../programs/finishers';
 import { LEAN_GOAL } from '../config/gyms';
+import { STYLE_ORDER, STYLES, styleDef } from '../programs/physique';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -225,6 +226,41 @@ export function Settings({ profile, onSaved, onBack }: SettingsProps) {
           max={20}
           onChange={(stairBaseLevel) => setDraft({ ...draft, stairBaseLevel: Math.round(stairBaseLevel) })}
         />
+      </section>
+
+      <section className="settings-section">
+        <h2 className="settings-section__title">Physique style</h2>
+        <p className="settings-section__hint">Sets your macro split and the 10-minute Tuesday/Thursday add-on. All five stay near 2,300 kcal during the cut.</p>
+        <div className="settings-options">
+          {STYLE_ORDER.map((id) => (
+            <button
+              key={id}
+              className={`chip${styleDef(draft.physiqueStyle).id === id ? ' chip--active' : ''}`}
+              onClick={() => setDraft({ ...draft, physiqueStyle: id })}
+            >
+              {STYLES[id].label}
+            </button>
+          ))}
+        </div>
+        <p className="settings-section__hint">
+          <strong>{styleDef(draft.physiqueStyle).look}.</strong> {styleDef(draft.physiqueStyle).emphasis} Training day: P{' '}
+          {styleDef(draft.physiqueStyle).protein} g · C {styleDef(draft.physiqueStyle).carbs} g · F {styleDef(draft.physiqueStyle).fat} g. Protein rises to
+          match your fat-free mass when that's higher.
+        </p>
+        <h3 className="settings-section__title">Your own grams (optional)</h3>
+        <p className="settings-section__hint">Leave at 0 to use the style's numbers.</p>
+        {(['protein', 'carbs', 'fat'] as const).map((k) => (
+          <div key={k} className="settings-macro">
+            <span className="settings-section__hint">{k[0]!.toUpperCase() + k.slice(1)} (g)</span>
+            <NumberInput
+              label={`${k} grams override`}
+              value={draft.macroOverrides?.[k] ?? 0}
+              min={0}
+              max={600}
+              onChange={(v) => setDraft({ ...draft, macroOverrides: { ...draft.macroOverrides, [k]: v > 0 ? Math.round(v) : undefined } })}
+            />
+          </div>
+        ))}
       </section>
 
       <section className="settings-section">

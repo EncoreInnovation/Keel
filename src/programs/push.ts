@@ -23,6 +23,7 @@ import type { TrainingFocus } from '../pillars/warmCool';
 import { DD_BY_ID, daysBetween, parseYmd } from './digDeeper';
 import type { Max30Workout } from './max30';
 import { sundayStairMinutes } from './finishers';
+import { STYLES, type AddOn } from './physique';
 
 export const PUSH_START = '2026-12-13';
 export const PUSH_END = '2027-01-21';
@@ -97,6 +98,8 @@ export interface FlowInput {
   /** Calves under 50% recovered — rope is the wrong pick today. */
   calvesTired: boolean;
   readiness?: number;
+  /** The physique style's 10-minute Tue/Thu add-on (the Model's beach add-on by default). */
+  addOn?: AddOn;
 }
 
 export interface DailyFlow {
@@ -192,10 +195,11 @@ export function dailyFlow(input: FlowInput): DailyFlow {
       action: { kind: 'dd' },
     });
     if (dow === 2 || dow === 4) {
+      const addOn = input.addOn ?? STYLES.model.addOn;
       am.push({
         id: 'beach',
-        title: 'Beach add-on — 10 min',
-        detail: '3 rounds: lateral raises ×15, face pulls ×15, curls ×12 + rope pushdowns ×12, stomach vacuums 3 × 20 s.',
+        title: addOn.title,
+        detail: addOn.summary,
         minutes: 10,
         action: { kind: 'manual' },
       });
