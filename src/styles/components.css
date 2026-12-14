@@ -229,7 +229,7 @@
 
 .btn {
   min-height: var(--tap);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   padding: 0 var(--s6);
   font-size: var(--fs-lg);
   font-weight: 600;
@@ -1509,14 +1509,14 @@
 
 .trend-chart__line {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--data);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .trend-chart__area {
-  fill: var(--accent);
+  fill: var(--data);
   opacity: 0.1;
 }
 
@@ -1526,7 +1526,7 @@
 }
 
 .trend-chart__dot {
-  fill: var(--accent);
+  fill: var(--data);
   stroke: var(--surface);
   stroke-width: 2;
 }
@@ -2740,12 +2740,142 @@ button.countdowns__tile {
 }
 
 .flow__item--done .flow__check {
-  background: var(--data-0);
-  border-color: var(--data-0);
-  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .flow__item--done .flow__title,
 .flow__item--done .flow__detail {
   opacity: 0.5;
 }
+
+
+/* ---------------- Gridiron ----------------
+   Condensed uppercase headlines, condensed numerals, one solid purple hero
+   card per screen. Kept as one block so the whole look reads in one place. */
+
+.today__day,
+.setup__title,
+.phase-primer__title,
+.session-player__exercise,
+.dd-card__title,
+.interval__title,
+.interval__segment,
+.flow__heading,
+.hub > .phase-screen__eyebrow:first-child,
+.progress-section__title,
+.settings-section__title,
+.dd-finishers__title,
+.trend-chart__title,
+.checkin-card__title,
+.guidance-list__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--lh-tight);
+}
+
+.hub > .phase-screen__eyebrow:first-child {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 2rem;
+  text-align: left;
+}
+
+.flow__heading {
+  font-size: var(--fs-title);
+}
+
+.phase-primer__clock,
+.rest-timer__clock,
+.interval__clock,
+.stepper__value,
+.progress-stat__value,
+.progress-weight,
+.countdowns__days,
+.goal-row__numbers,
+.breath-pacer__count,
+.dd-card__timer {
+  font-family: var(--font-num);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.interval__clock {
+  font-size: 7.5rem;
+}
+
+.btn--hero,
+.btn--ghost {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn--hero {
+  font-size: var(--fs-lg);
+}
+
+.hub-card__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-display);
+}
+
+/* The day's workout: a solid purple block with a black button. */
+.dd-card--hero {
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.dd-card--hero .dd-card__eyebrow,
+.dd-card--hero .dd-card__meta,
+.dd-card--hero .dd-card__note,
+.dd-card--hero .dd-card__hint,
+.dd-card--hero .dd-card__hint a,
+.dd-card--hero .dd-card__timer {
+  color: rgba(10, 0, 20, 0.72);
+}
+
+.dd-card--hero .dd-card__title {
+  font-size: 2.25rem;
+}
+
+.dd-card--hero .btn--hero {
+  background: #000;
+  color: var(--accent);
+}
+
+.dd-card--hero .btn--hero:active {
+  background: #141414;
+}
+
+.dd-card--hero .btn--ghost {
+  background: rgba(0, 0, 0, 0.18);
+  border-color: rgba(10, 0, 20, 0.35);
+  color: var(--on-accent);
+}
+
+.dd-card--hero .btn--text {
+  color: var(--on-accent);
+}
+
+.dd-card--hero .dd-card__note--warn {
+  color: #3b0000;
+}
+
+.dd-card--hero .hub-card {
+  color: var(--text);
+}
+
+.tab-bar__tab {
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+

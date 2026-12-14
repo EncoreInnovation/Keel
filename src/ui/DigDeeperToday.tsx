@@ -158,7 +158,7 @@ export function DigDeeperToday({ program, readiness, gym, profile, onOpenRoadmap
       {todayFlow && <DailyFlow today={todayFlow} onRun={runFlow} onTick={tick} />}
 
       {slot && workout && (
-        <section className={`dd-card dd-card--${workout.collection}`}>
+        <section className={`dd-card dd-card--hero dd-card--${workout.collection}`}>
           <div className="dd-card__eyebrow">
             Week {slot.week} · Day {slot.day} · {COLLECTIONS[workout.collection].name}
             {plan.today ? '' : ' · extra day'}
