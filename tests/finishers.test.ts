@@ -5,33 +5,67 @@ import {
   saunaSession,
   stairSession,
   totalSeconds,
+  maxHeartRate,
+  fatBurnZone,
+  kcalPerMinute,
+  stairCalories,
+  sundayStairMinutes,
 } from '../src/programs/finishers';
 import type { ConditioningLog, FinisherRating } from '../src/engine/types';
+import type { FinisherSession } from '../src/programs/finishers';
 
 const mins = (s: { segments: { seconds: number }[] }) => s.segments.reduce((t, x) => t + x.seconds, 0) / 60;
 const work = (s: { segments: { seconds: number; rest?: boolean; label: string; level?: number }[] }) =>
   s.segments.filter((x) => !x.rest && !/Warm|Cool|Calf/.test(x.label));
 
-describe('stair climber program', () => {
-  it('builds steady time from 8 to 13 minutes over the first six sessions', () => {
-    expect(work(stairSession(1))[0]!.seconds).toBe(8 * 60);
-    expect(work(stairSession(6))[0]!.seconds).toBe(13 * 60);
-    expect(mins(stairSession(1))).toBe(12);
+describe('stair climber program (fat loss)', () => {
+  const steady = (x: { label: string }) => x.label.startsWith('Steady');
+  const pushes = (s: FinisherSession) => s.segments.filter((x) => x.label.startsWith('Push'));
+
+  it('starts with 15 minutes of steady fat burn and builds to 20 by session 8', () => {
+    expect(mins(stairSession(1))).toBe(15);
+    expect(mins(stairSession(8))).toBe(20);
+    expect(stairSession(1).segments.find(steady)!.seconds).toBe(10 * 60);
+    expect(pushes(stairSession(8))).toHaveLength(0);
   });
 
   it('sets every level from the base level', () => {
-    const s = stairSession(7, 6);
+    const s = stairSession(9, 6);
     expect(s.segments[0]!.level).toBe(4); // easy = base − 2
-    expect(work(s)[0]!.level).toBe(9); // hard = base + 3
-    expect(work(s)).toHaveLength(5);
-    expect(work(stairSession(14, 6))).toHaveLength(8);
+    expect(s.segments.find(steady)!.level).toBe(6);
+    expect(pushes(s)[0]!.level).toBe(8); // push = base + 2
   });
 
-  it('finishes with 2-minute intervals, about 20–25 minutes', () => {
-    expect(work(stairSession(15))).toHaveLength(4);
-    expect(work(stairSession(24))).toHaveLength(7);
-    expect(totalSeconds(stairSession(24)) / 60).toBe(26);
-    expect(work(stairSession(15))[0]!.seconds).toBe(120);
+  it('then 3 min steady / 1 min push: 3 rounds, 4 from session 13', () => {
+    expect(pushes(stairSession(9))).toHaveLength(3);
+    expect(pushes(stairSession(9))[0]!.seconds).toBe(60);
+    expect(pushes(stairSession(13))).toHaveLength(4);
+    expect(mins(stairSession(16))).toBe(21);
+  });
+
+  it('finishes with 20 minutes of work and a 2-minute push every 6 minutes', () => {
+    const s = stairSession(17);
+    expect(pushes(s)).toHaveLength(3);
+    expect(pushes(s)[0]!.seconds).toBe(120);
+    expect(mins(s) - 5).toBe(20);
+    expect(pushes(stairSession(24))[0]!.level).toBe(8); // base 5 + 3 in the last block
+  });
+
+  it('works out the fat-burn zone and a rough calorie count', () => {
+    expect(maxHeartRate(41)).toBe(179);
+    expect(fatBurnZone(41)).toEqual({ low: 108, high: 126 });
+    expect(kcalPerMinute(8, 294.5)).toBeCloseTo(18.7, 1);
+    const kcal = stairCalories(stairSession(1), 294.5);
+    expect(kcal).toBeGreaterThan(220);
+    expect(kcal).toBeLessThan(300);
+  });
+
+  it('lengthens Sunday from 45 to 60 minutes, 5 more every two weeks', () => {
+    expect(sundayStairMinutes(undefined)).toBe(45);
+    expect(sundayStairMinutes(1)).toBe(45);
+    expect(sundayStairMinutes(15)).toBe(50);
+    expect(sundayStairMinutes(29)).toBe(55);
+    expect(sundayStairMinutes(99)).toBe(60);
   });
 });
 

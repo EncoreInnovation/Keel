@@ -298,6 +298,8 @@ export interface BodyMetricLog {
   bodyFatPct?: number;
   /** The scale's visceral-fat rating. Units vary by brand; only direction is used. */
   visceralFat?: number;
+  /** Fat-free mass from the scale, lb — sets the daily protein target. */
+  fatFreeMass?: number;
   notes?: string;
 }
 

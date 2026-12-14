@@ -22,6 +22,7 @@ import type { MuscleMap } from '../engine/types';
 import type { TrainingFocus } from '../pillars/warmCool';
 import { DD_BY_ID, daysBetween, parseYmd } from './digDeeper';
 import type { Max30Workout } from './max30';
+import { sundayStairMinutes } from './finishers';
 
 export const PUSH_START = '2026-12-13';
 export const PUSH_END = '2027-01-21';
@@ -88,6 +89,8 @@ export interface FlowInput {
   hasSauna: boolean;
   stairNumber: number;
   stairSummary: string;
+  /** Length of today's stair session, warm-up and cool-down included. */
+  stairMinutes?: number;
   ropeNumber: number;
   ropeSummary: string;
   saunaMinutes: number;
@@ -122,8 +125,8 @@ export function dailyFlow(input: FlowInput): DailyFlow {
       const m = minutes ?? 15;
       return {
         id: 'stairs-steady',
-        title: `Stair climber — ${m} min steady`,
-        detail: 'A pace you can talk at. Burns fat without adding fatigue.',
+        title: `Stair climber — ${m} min fat burn`,
+        detail: 'Steady, a pace you can talk at in short sentences. Burns fat without adding fatigue.',
         minutes: m,
         action: { kind: 'finisher', finisher: 'stairs', steadyMinutes: m },
       };
@@ -131,9 +134,9 @@ export function dailyFlow(input: FlowInput): DailyFlow {
     if (input.hasStairs) {
       return {
         id: 'stairs',
-        title: `Stair climber ${input.stairNumber}/24`,
+        title: `Stair climber ${input.stairNumber}/24 · fat burn`,
         detail: `${input.stairSummary}. After the lifting, so the lifting gets your best.`,
-        minutes: 15,
+        minutes: input.stairMinutes ?? 15,
         action: { kind: 'finisher', finisher: 'stairs' },
       };
     }
@@ -215,10 +218,11 @@ export function dailyFlow(input: FlowInput): DailyFlow {
     close('cardio', am);
   } else if (dow === 0) {
     // Sunday: active recovery.
+    const long = sundayStairMinutes(push?.day);
     am.push(
       input.hasStairs
-        ? finisher(40)
-        : { id: 'walk', title: '40-min brisk walk', detail: 'Steady, a pace you can talk at — active recovery, not a workout.', minutes: 40, action: { kind: 'manual' } },
+        ? finisher(long)
+        : { id: 'walk', title: `${long}-min brisk walk`, detail: 'Steady, a pace you can talk at — active recovery, not a workout.', minutes: 40, action: { kind: 'manual' } },
     );
     am.push({ id: 'hipflow', title: 'Hip Flow', detail: 'Hips, lower back and core mobility.', minutes: 11, action: { kind: 'pillar', pillar: 'hipflow' } });
     am.push({ id: 'unlock', title: 'Unlock', detail: 'Joint circles and openers — the rest of the 20-minute mobility block.', minutes: 7, action: { kind: 'pillar', pillar: 'unlock' } });
@@ -255,6 +259,15 @@ export function dailyFlow(input: FlowInput): DailyFlow {
         close('cardio', pm, false);
       }
     } else if (dow === 2) {
+      if (input.hasStairs) {
+        pm.push({
+          id: 'stairs-pm',
+          title: 'Stair climber — 30 min fat burn',
+          detail: 'Tuesday night: one long steady climb at the talk-in-short-sentences pace. No pushes.',
+          minutes: 30,
+          action: { kind: 'finisher', finisher: 'stairs', steadyMinutes: 30 },
+        });
+      }
       pm.push({ id: 'hipflow-pm', title: 'Hip Flow', detail: 'The 20-minute mobility block, part 1.', minutes: 11, action: { kind: 'pillar', pillar: 'hipflow' } });
       pm.push({ id: 'control-pm', title: 'Control', detail: 'Breathing and pelvic-floor control — part 2.', minutes: 6, action: { kind: 'pillar', pillar: 'control' } });
     }

@@ -8,6 +8,7 @@ import { recoveryAt } from '../engine/recovery';
 import type { ConditioningLog, Exercise, Gym, Muscle, MuscleMap, ProgramSettings, UserProfile } from '../engine/types';
 import type { ProgramDay } from './recommendations';
 import { computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, parseYmd, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
+import { flowDetails } from '../programs/flowDetails';
 import { dailyFlow, type DailyFlow } from '../programs/push';
 import { MAX30_ID_PREFIX, MAX30_START, MAX30_WORKOUTS, max30Id, nextMax30, type Max30Workout } from '../programs/max30';
 import {
@@ -173,10 +174,15 @@ export interface TodayFlow {
   stairNumber: number;
   ropeNumber: number;
   saunaVisits: number;
+  /** "Details ▾" lines for each step, by item id. */
+  details: Record<string, string[]>;
+  /** Latest weigh-in, lb. */
+  bodyweightLb?: number;
 }
 
 export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfile, readiness: number | undefined, now: number): Promise<TodayFlow> {
-  const [conditioning, sets, pillars] = await Promise.all([repo.getConditioningLogs(), repo.getAllSets(), repo.getPillarLogs()]);
+  const [conditioning, sets, pillars, metrics] = await Promise.all([repo.getConditioningLogs(), repo.getAllSets(), repo.getPillarLogs(), repo.getBodyMetrics()]);
+  const bodyweightLb = [...metrics].sort((x, y) => y.at - x.at).find((m) => m.weight !== undefined)?.weight ?? profile.bodyweight;
   const catalogById = new Map((CATALOG as Exercise[]).map((e) => [e.id, e]));
   const recovery = recoveryAt(rebuildFatigue(sets, conditioning, catalogById, now), now);
   const date = ymd(new Date(now));
@@ -199,6 +205,7 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
     hasSauna: Boolean(gym.sauna),
     stairNumber,
     stairSummary: stairSession(stairNumber, base).summary,
+    stairMinutes: Math.round(totalSeconds(stairSession(stairNumber, base)) / 60),
     ropeNumber,
     ropeSummary: ropeSession(ropeNumber).summary,
     saunaMinutes: Math.round(totalSeconds(saunaSession(visits)) / 60),
@@ -215,8 +222,11 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   const mark = (id: string, ok: boolean) => ok && done.add(id);
   mark('warmup', pillarCount('warmup') > 0);
   mark('dd', state.plan.loggedToday.some((l) => l.type === 'completed' || l.type === 'substitute'));
-  mark('stairs', has('stairs'));
-  mark('stairs-steady', has('stairs'));
+  const stairsToday = condToday.filter((c) => c.kind === 'stairs').length;
+  mark('stairs', stairsToday > 0);
+  mark('stairs-steady', stairsToday > 0);
+  // Tuesday night's climb counts once the morning's is logged too (or it's the only stair session on a day without one).
+  mark('stairs-pm', stairsToday > (flow.am.some((i) => i.id.startsWith('stairs')) ? 1 : 0));
   mark('rope', has('rope'));
   mark('cooldown-am', pillarCount('cooldown') > 0);
   mark('cooldown-pm', pillarCount('cooldown') > 1);
@@ -230,7 +240,10 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   mark('shiftprep', pillarCount('shiftprep') > 0);
   mark('unwind', pillarCount('unwind') > 0);
 
-  return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits };
+  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper' };
+  const details = Object.fromEntries([...flow.am, ...flow.pm].map((item) => [item.id, flowDetails(item, ctx)]));
+
+  return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits, details, bodyweightLb };
 }
 
 /** Saves a MAX:30 workout: its Max Out time, and the fatigue of a plyometric session. */

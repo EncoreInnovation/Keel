@@ -251,6 +251,18 @@ describe('upgradeGyms', () => {
     expect(upgradeGyms(mine).program!.startDate).toBe('2026-12-01');
   });
 
+  it('moves untouched goals to the Miami trip (278 lb, 21% by Jan 21), but never goals you set', () => {
+    const rev3 = { ...saved(oldApartment), inventoryRev: 3 };
+    const up = upgradeGyms(rev3);
+    expect(up.goalWeight).toBe(278);
+    expect(up.goalBodyFatPct).toBe(21);
+    expect(new Date(up.goalDate!).toDateString()).toBe(new Date(2027, 0, 21).toDateString());
+    expect(upgradeGyms(up)).toBe(up);
+    const mine = upgradeGyms({ ...rev3, goalWeight: 260 });
+    expect(mine.goalWeight).toBe(260);
+    expect(mine.goalBodyFatPct).toBeUndefined();
+  });
+
   it('keeps a program already chosen', () => {
     const mine = { ...saved(oldApartment), program: { kind: 'colossus' as const, startDate: '2026-11-02', trainingDays: [1, 3, 5], includeCardio: false } };
     expect(upgradeGyms(mine).program!.kind).toBe('colossus');

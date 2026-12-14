@@ -17,6 +17,7 @@ import type { Equipment, ExperienceLevel, ImpactLevel, Joint, UserProfile } from
 import { resolveGoals } from '../engine/goals';
 import { programSettings } from '../state/program';
 import { DEFAULT_STAIR_BASE } from '../programs/finishers';
+import { LEAN_GOAL } from '../config/gyms';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -235,6 +236,10 @@ export function Settings({ profile, onSaved, onBack }: SettingsProps) {
         <NumberInput label="Goal weight in pounds" value={goals.weight} min={80} max={600} onChange={(goalWeight) => setDraft({ ...draft, goalWeight })} />
         <h3 className="settings-section__title">Goal body fat (%)</h3>
         <NumberInput label="Goal body fat percent" value={goals.bodyFatPct} min={3} max={60} onChange={(goalBodyFatPct) => setDraft({ ...draft, goalBodyFatPct })} />
+        <p className="settings-section__hint">
+          After the trip: about {LEAN_GOAL.weight} lb at {LEAN_GOAL.bodyFatPct}% keeps all the lean mass from your Dec 14 weigh-in. Lower
+          than that and some of the loss would be muscle.
+        </p>
         <h3 className="settings-section__title">Birthday</h3>
         <div className="settings-options">
           <select

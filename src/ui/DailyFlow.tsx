@@ -3,6 +3,8 @@
  * step one tap from what it needs (the guided warm-up, the stair player, the
  * MAX:30 log). Steps tick themselves off from the logs; the few with nothing
  * to log (the beach add-on, an incline walk, food prep) tick by hand.
+ * "Details" under each step opens the full specifics: every move, every
+ * stair segment and level, the fat-burn zone, the rough calories.
  */
 
 import type { FlowItem } from '../programs/push';
@@ -14,7 +16,7 @@ export interface DailyFlowProps {
   onTick: (item: FlowItem, done: boolean) => void;
 }
 
-function Section({ title, items, done, onRun, onTick }: { title: string; items: FlowItem[]; done: Set<string> } & Omit<DailyFlowProps, 'today'>) {
+function Section({ title, items, done, details, onRun, onTick }: { title: string; items: FlowItem[]; done: Set<string>; details: Record<string, string[]> } & Omit<DailyFlowProps, 'today'>) {
   if (!items.length) return null;
   const minutes = items.reduce((t, i) => t + i.minutes, 0);
   const next = items.find((i) => !done.has(i.id));
@@ -48,6 +50,19 @@ function Section({ title, items, done, onRun, onTick }: { title: string; items: 
                 </span>
                 <span className="flow__detail">{item.detail}</span>
               </button>
+              <span className="flow__min" data-numeric>
+                {item.minutes} min
+              </span>
+              {(details[item.id]?.length ?? 0) > 0 && (
+                <details className="flow__more">
+                  <summary>Details</summary>
+                  <ul>
+                    {details[item.id]!.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </li>
           );
         })}
@@ -63,8 +78,8 @@ export function DailyFlow({ today, onRun, onTick }: DailyFlowProps) {
     <section className="flow" aria-label="Today's order">
       <h2 className="flow__heading">Today’s order</h2>
       {flow.note && <p className="flow__note">{flow.note}</p>}
-      <Section title="Morning" items={flow.am} done={done} onRun={onRun} onTick={onTick} />
-      <Section title={flow.pmTitle} items={flow.pm} done={done} onRun={onRun} onTick={onTick} />
+      <Section title="Morning" items={flow.am} done={done} details={today.details} onRun={onRun} onTick={onTick} />
+      <Section title={flow.pmTitle} items={flow.pm} done={done} details={today.details} onRun={onRun} onTick={onTick} />
     </section>
   );
 }

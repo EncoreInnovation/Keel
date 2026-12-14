@@ -53,7 +53,8 @@ describe('each day in order', () => {
     expect(ids(mon, 'pm')).toEqual(['max30', 'cooldown-pm']);
     expect(mon.pm[0]!.title).toBe('MAX:30 — Cardio Challenge');
     const tue = dailyFlow({ ...base, date: '2026-12-22', ddWorkoutId: 'dc2' });
-    expect(ids(tue, 'pm')).toEqual(['hipflow-pm', 'control-pm']);
+    expect(ids(tue, 'pm')).toEqual(['stairs-pm', 'hipflow-pm', 'control-pm']);
+    expect(tue.pm[0]!.action).toEqual({ kind: 'finisher', finisher: 'stairs', steadyMinutes: 30 });
     // Thursday is a bartending night: the shift routines, not a workout.
     const thu = dailyFlow({ ...base, date: '2026-12-24', ddWorkoutId: 'dc4' });
     expect(thu.pmTitle).toBe('Work night');
@@ -78,7 +79,9 @@ describe('each day in order', () => {
     expect(ids(dailyFlow({ ...base, date: '2026-12-19' }), 'am')).toEqual(['warmup', 'max30', 'walk', 'cooldown-am', 'sauna-am', 'pelvic']);
     const sun = dailyFlow({ ...base, date: '2026-12-20' });
     expect(ids(sun, 'am')).toEqual(['stairs-steady', 'hipflow', 'unlock', 'sauna-am']);
-    expect(sun.am[0]!.action).toEqual({ kind: 'finisher', finisher: 'stairs', steadyMinutes: 40 });
+    expect(sun.am[0]!.action).toEqual({ kind: 'finisher', finisher: 'stairs', steadyMinutes: 45 });
+    // Two weeks in, Sunday's climb is 5 minutes longer.
+    expect(dailyFlow({ ...base, date: '2026-12-27' }).am[0]!.minutes).toBe(50);
   });
 
   it('tapers: no MAX:30, steady stairs, lighter Dig Deeper', () => {

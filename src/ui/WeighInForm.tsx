@@ -4,7 +4,7 @@
  * them opened a keypad with no decimal point, so 284.3 couldn't be typed.
  *
  * The smart-scale fields are optional: weight and waist are the check-in,
- * body fat and visceral fat come along when there's a scale reading to copy.
+ * body fat, visceral fat and fat-free mass come along when there's a scale reading to copy.
  */
 
 import { useState } from 'react';
@@ -16,6 +16,7 @@ const RANGES = {
   waist: [20, 80],
   bodyFat: [3, 60],
   visceral: [1, 59],
+  fatFree: [60, 450],
 } as const;
 
 function read(raw: string, [min, max]: readonly [number, number]): number | undefined {
@@ -32,6 +33,7 @@ export function WeighInForm({ onSave }: WeighInFormProps) {
   const [waist, setWaist] = useState('');
   const [bodyFat, setBodyFat] = useState('');
   const [visceral, setVisceral] = useState('');
+  const [fatFree, setFatFree] = useState('');
   const [busy, setBusy] = useState(false);
 
   const values = {
@@ -39,6 +41,7 @@ export function WeighInForm({ onSave }: WeighInFormProps) {
     waist: read(waist, RANGES.waist),
     bodyFatPct: read(bodyFat, RANGES.bodyFat),
     visceralFat: read(visceral, RANGES.visceral),
+    fatFreeMass: read(fatFree, RANGES.fatFree),
   };
   const anything = Object.values(values).some((v) => v !== undefined);
 
@@ -53,11 +56,13 @@ export function WeighInForm({ onSave }: WeighInFormProps) {
       measurements: values.waist !== undefined ? { waist: values.waist } : undefined,
       bodyFatPct: values.bodyFatPct,
       visceralFat: values.visceralFat,
+      fatFreeMass: values.fatFreeMass,
     });
     setWeight('');
     setWaist('');
     setBodyFat('');
     setVisceral('');
+    setFatFree('');
     setBusy(false);
   };
 
@@ -78,6 +83,9 @@ export function WeighInForm({ onSave }: WeighInFormProps) {
       <div className="weigh-in__row">
         {field('Body fat %', bodyFat, setBodyFat, 'e.g. 22.0')}
         {field('Visceral fat', visceral, setVisceral, 'e.g. 17')}
+      </div>
+      <div className="weigh-in__row">
+        {field('Fat-free mass (lb)', fatFree, setFatFree, 'e.g. 226.8')}
       </div>
       <button className="btn btn--ghost weigh-in__save" onClick={() => void save()} disabled={!anything || busy}>
         Save check-in

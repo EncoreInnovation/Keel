@@ -128,8 +128,18 @@ export const DEFAULT_GYMS: Gym[] = [HOME_GYM, APARTMENT_GYM, FC_NORTH_HILLS_GYM,
 /** What the apartment kettlebells were guessed as before the real ones were counted. */
 const OLD_APARTMENT_KETTLEBELLS = [25, 35, 45];
 
+/** The Miami trip goal: about 1% of bodyweight a week from the Dec 14 weigh-in. */
+export const TRIP_GOAL = { date: new Date(2027, 0, 21, 23, 59, 59, 999).getTime(), weight: 278, bodyFatPct: 21 };
+/** After the cruise: 15% body fat while keeping the Dec 14 lean mass (226.8 lb ÷ 0.85). */
+export const LEAN_GOAL = { weight: 267, bodyFatPct: 15 };
+
+function goalsUntouched(p: UserProfile): boolean {
+  const dateDefault = p.goalDate === undefined || new Date(p.goalDate).getMonth() === 11 && new Date(p.goalDate).getDate() === 31;
+  return dateDefault && (p.goalWeight === undefined || p.goalWeight === 250) && (p.goalBodyFatPct === undefined || p.goalBodyFatPct === 15);
+}
+
 /** Bumped whenever `upgradeGyms` learns a new one-time change. */
-export const INVENTORY_REV = 3;
+export const INVENTORY_REV = 4;
 
 /**
  * Bring a saved profile up to date with what's been learned since it was set
@@ -178,6 +188,16 @@ export function upgradeGyms(profile: UserProfile): UserProfile {
       next = { ...next, program: { kind: 'dig-deeper', ...DEFAULT_DD_SETTINGS } };
     }
     if (!next.events) next = { ...next, events: [...DEFAULT_EVENTS] };
+    changed = true;
+  }
+
+  if (rev < 4) {
+    // Dec 14 weigh-in (294.5 lb, 23% fat, 226.8 lb lean): 250 lb at 15% would
+    // cost lean mass, and Dec 31 is too close. The goal becomes the trip —
+    // about 1% of bodyweight a week to Jan 21. Only untouched defaults move.
+    if (goalsUntouched(next)) {
+      next = { ...next, goalDate: TRIP_GOAL.date, goalWeight: TRIP_GOAL.weight, goalBodyFatPct: TRIP_GOAL.bodyFatPct };
+    }
     changed = true;
   }
 
