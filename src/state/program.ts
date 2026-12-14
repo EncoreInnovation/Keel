@@ -7,8 +7,19 @@ import { CATALOG } from '../../catalog/exercises';
 import { recoveryAt } from '../engine/recovery';
 import type { ConditioningLog, Exercise, Gym, Muscle, MuscleMap, ProgramSettings, UserProfile } from '../engine/types';
 import type { ProgramDay } from './recommendations';
-import { computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
-import { nextSessionNumber, saunaVisits, type FinisherKind, type FinisherResult } from '../programs/finishers';
+import { computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, parseYmd, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
+import { dailyFlow, type DailyFlow } from '../programs/push';
+import { MAX30_ID_PREFIX, MAX30_START, MAX30_WORKOUTS, max30Id, nextMax30, type Max30Workout } from '../programs/max30';
+import {
+  nextSessionNumber,
+  ropeSession,
+  saunaSession,
+  saunaVisits,
+  stairSession,
+  totalSeconds,
+  type FinisherKind,
+  type FinisherResult,
+} from '../programs/finishers';
 import * as repo from '../storage/repository';
 import { rebuildFatigue } from './sessionController';
 
@@ -93,7 +104,8 @@ export async function logFinisher(kind: FinisherKind, sessionNumber: number, res
     effort: kind === 'sauna' ? 1 : result.rating ? EFFORT[result.rating] : 7,
     impact: IMPACT[kind],
     source: 'manual',
-    finisherSession: kind === 'sauna' ? undefined : sessionNumber,
+    // Sauna visits and fixed steady sessions (number 0) sit outside the progressions.
+    finisherSession: kind === 'sauna' || sessionNumber < 1 ? undefined : sessionNumber,
     rating: result.rating,
   });
 }
@@ -104,6 +116,8 @@ export interface FinisherPick {
   number: number;
   /** Why it's shown, or why it's not today's best pick. */
   note?: string;
+  /** A fixed steady stair session of this many minutes instead of the next program session. */
+  steadyMinutes?: number;
 }
 
 /** What to offer after today's workout at this gym. */
@@ -123,4 +137,111 @@ export async function finisherPicks(gym: Gym, now: number): Promise<FinisherPick
   });
   if (gym.sauna) picks.push({ kind: 'sauna', number: saunaVisits(conditioning) });
   return picks;
+}
+
+/* ------------------------------------------------------------------ *
+ * Today's flow: the ordered list, and which steps are already done
+ * ------------------------------------------------------------------ */
+
+const FLOW_TICKS = (date: string) => `colossus.flow.${date}`;
+
+/** Steps you tick by hand (the beach add-on, an incline walk, food prep), per day. */
+export function readFlowTicks(date: string): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(FLOW_TICKS(date)) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+export function writeFlowTick(date: string, id: string, done: boolean): Set<string> {
+  const ticks = readFlowTicks(date);
+  if (done) ticks.add(id);
+  else ticks.delete(id);
+  try {
+    localStorage.setItem(FLOW_TICKS(date), JSON.stringify([...ticks]));
+  } catch {
+    // Private mode: ticks last until the app closes.
+  }
+  return ticks;
+}
+
+export interface TodayFlow {
+  flow: DailyFlow;
+  done: Set<string>;
+  max30?: Max30Workout;
+  stairNumber: number;
+  ropeNumber: number;
+  saunaVisits: number;
+}
+
+export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfile, readiness: number | undefined, now: number): Promise<TodayFlow> {
+  const [conditioning, sets, pillars] = await Promise.all([repo.getConditioningLogs(), repo.getAllSets(), repo.getPillarLogs()]);
+  const catalogById = new Map((CATALOG as Exercise[]).map((e) => [e.id, e]));
+  const recovery = recoveryAt(rebuildFatigue(sets, conditioning, catalogById, now), now);
+  const date = ymd(new Date(now));
+  const date0 = ymd(new Date(now));
+  // A MAX:30 workout logged today keeps its own name on today's list; otherwise the next one.
+  const loggedToday = conditioning.find((c) => c.programWorkoutId?.startsWith(MAX30_ID_PREFIX) && ymd(new Date(c.startedAt)) === date0);
+  const max30 = loggedToday
+    ? MAX30_WORKOUTS[Number(loggedToday.programWorkoutId!.slice(MAX30_ID_PREFIX.length)) - 1]
+    : nextMax30(conditioning, parseYmd(MAX30_START).getTime());
+  const stairNumber = nextSessionNumber(conditioning, 'stairs');
+  const ropeNumber = nextSessionNumber(conditioning, 'rope');
+  const visits = saunaVisits(conditioning);
+  const base = profile.stairBaseLevel;
+
+  const flow = dailyFlow({
+    date,
+    ddWorkoutId: state.plan.today?.workoutId ?? state.plan.loggedToday.find((l) => l.slotId)?.scheduledWorkoutId,
+    max30,
+    hasStairs: gym.equipment.includes('stairClimber'),
+    hasSauna: Boolean(gym.sauna),
+    stairNumber,
+    stairSummary: stairSession(stairNumber, base).summary,
+    ropeNumber,
+    ropeSummary: ropeSession(ropeNumber).summary,
+    saunaMinutes: Math.round(totalSeconds(saunaSession(visits)) / 60),
+    calvesTired: recovery.calves < 0.5,
+    readiness,
+  });
+
+  // What's already done today, from the logs.
+  const today = (t: number) => ymd(new Date(t)) === date;
+  const condToday = conditioning.filter((c) => today(c.startedAt));
+  const pillarCount = (kind: string) => pillars.filter((p) => p.kind === kind && p.completedAt && today(p.completedAt)).length;
+  const has = (kind: string) => condToday.some((c) => c.kind === kind);
+  const done = readFlowTicks(date);
+  const mark = (id: string, ok: boolean) => ok && done.add(id);
+  mark('warmup', pillarCount('warmup') > 0);
+  mark('dd', state.plan.loggedToday.some((l) => l.type === 'completed' || l.type === 'substitute'));
+  mark('stairs', has('stairs'));
+  mark('stairs-steady', has('stairs'));
+  mark('rope', has('rope'));
+  mark('cooldown-am', pillarCount('cooldown') > 0);
+  mark('cooldown-pm', pillarCount('cooldown') > 1);
+  mark('sauna-am', has('sauna'));
+  mark('pelvic', pillarCount('pelvic') > 0);
+  mark('max30', condToday.some((c) => c.programWorkoutId?.startsWith(MAX30_ID_PREFIX)));
+  mark('hipflow', pillarCount('hipflow') > 0);
+  mark('hipflow-pm', pillarCount('hipflow') > 0);
+  mark('unlock', pillarCount('unlock') > 0);
+  mark('control-pm', pillarCount('control') > 0);
+
+  return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits };
+}
+
+/** Saves a MAX:30 workout: its Max Out time, and the fatigue of a plyometric session. */
+export async function logMax30(workout: Max30Workout, minutes: number, maxOutSec: number | undefined, effort: number, now: number): Promise<void> {
+  await repo.appendConditioningLog({
+    id: `max30-${workout.number}-${now}`,
+    kind: 'insanity',
+    startedAt: now - minutes * 60_000,
+    durationSec: minutes * 60,
+    effort,
+    impact: 'high',
+    source: 'manual',
+    programWorkoutId: max30Id(workout.number),
+    maxOutSec,
+  });
 }

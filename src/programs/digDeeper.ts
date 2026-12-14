@@ -252,7 +252,10 @@ export interface DDPlan {
 export function computeDDPlan(settings: DDSettings, logs: DDLog[], today: string): DDPlan {
   const slots = buildSlots(settings.includeCardio);
   const days = [...settings.trainingDays].sort();
-  const consumed = new Set(logs.filter((l) => l.slotId && CONSUMES.includes(l.type)).map((l) => l.slotId!));
+  // A restart (a later start date) begins the program afresh: logs from an
+  // earlier run stay in history but don't use up this run's slots.
+  const run = logs.filter((l) => l.date >= settings.startDate);
+  const consumed = new Set(run.filter((l) => l.slotId && CONSUMES.includes(l.type)).map((l) => l.slotId!));
   const remaining = slots.filter((s) => !consumed.has(s.id));
   const loggedToday = logs.filter((l) => l.date === today);
 
@@ -273,7 +276,7 @@ export function computeDDPlan(settings: DDSettings, logs: DDLog[], today: string
   // of week 12 (or day 5 without the optional cardio).
   const officialFinish = addDays(settings.startDate, (DD_WEEKS - 1) * 7 + (settings.includeCardio ? 5 : 4));
   let projectedFinish = projection.at(-1)?.date;
-  if (!remaining.length) projectedFinish = logs.filter((l) => l.slotId).map((l) => l.date).sort().at(-1);
+  if (!remaining.length) projectedFinish = run.filter((l) => l.slotId).map((l) => l.date).sort().at(-1);
 
   let elapsed = 0;
   if (settings.startDate <= today && days.length) {
@@ -337,11 +340,15 @@ export function ddRoadmap(startDate: string): DDRoadmapWeek[] {
   });
 }
 
-/** Default program for a new or upgraded profile: started Mon Oct 26 2026, Mon–Sat. */
+/**
+ * Default program: restarted at Week 1 on Mon Dec 14 2026 for the 40-day
+ * cruise push, Mon–Fri. Saturday's Steady State Cardio is off — Saturday is
+ * an Insanity MAX:30 or incline-walk day in that plan.
+ */
 export const DEFAULT_DD_SETTINGS: DDSettings = {
-  startDate: '2026-10-26',
-  trainingDays: [1, 2, 3, 4, 5, 6],
-  includeCardio: true,
+  startDate: '2026-12-14',
+  trainingDays: [1, 2, 3, 4, 5],
+  includeCardio: false,
 };
 
 /* ------------------------------------------------------------------ *

@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import type { Gym, Muscle } from '../engine/types';
+import type { Gym, Muscle, UserProfile } from '../engine/types';
 import {
   BODI_URL,
   COLLECTIONS,
@@ -19,8 +19,9 @@ import {
   ymd,
   type DDSlot,
 } from '../programs/digDeeper';
-import { ropeSession, saunaSession, stairSession, totalSeconds } from '../programs/finishers';
-import { finisherPicks, type FinisherPick, type ProgramState } from '../state/program';
+import { finisherPicks, loadFlow, writeFlowTick, type FinisherPick, type ProgramState, type TodayFlow } from '../state/program';
+import type { FlowItem } from '../programs/push';
+import { DailyFlow } from './DailyFlow';
 import { MUSCLE_LABEL } from './RecoveryMap';
 
 const TIMER_KEY = 'colossus.ddTimer';
@@ -72,16 +73,17 @@ export interface DigDeeperTodayProps {
   program: ProgramState;
   readiness?: number;
   gym: Gym;
-  /** Stair-climber base level, so the cards show the levels you'll actually use. */
-  stairBase?: number;
+  profile: UserProfile;
   onOpenRoadmap: () => void;
   onLog: (mode: 'completed' | 'substitute', slot: DDSlot, performedWorkoutId: string) => void;
   onSkip: (slot: DDSlot) => void;
   onRestDay: () => void;
   onFinisher: (pick: FinisherPick, replacesSlot?: DDSlot) => void;
+  /** Opens what a step of today's order needs: a guided session, a player, the MAX:30 log. */
+  onRunFlow: (item: FlowItem, today: TodayFlow) => void;
 }
 
-export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadmap, onLog, onSkip, onRestDay, onFinisher }: DigDeeperTodayProps) {
+export function DigDeeperToday({ program, readiness, gym, profile, onOpenRoadmap, onLog, onSkip, onRestDay, onFinisher, onRunFlow }: DigDeeperTodayProps) {
   const { plan } = program;
   const [trainAnyway, setTrainAnyway] = useState(false);
   const [showShort, setShowShort] = useState(false);
@@ -89,6 +91,7 @@ export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadm
   const [timer, setTimer] = useState(readTimer);
   const [now, setNow] = useState(() => Date.now());
   const [picks, setPicks] = useState<FinisherPick[]>([]);
+  const [todayFlow, setTodayFlow] = useState<TodayFlow | undefined>();
 
   const slot = plan.today ?? (trainAnyway && !plan.loggedToday.length ? plan.next : undefined);
   const workout = slot ? DD_BY_ID.get(slot.workoutId) : undefined;
@@ -105,7 +108,27 @@ export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadm
 
   useEffect(() => {
     void finisherPicks(gym, Date.now()).then(setPicks);
-  }, [gym, plan.loggedToday.length]);
+    void loadFlow(program, gym, profile, readiness, Date.now()).then(setTodayFlow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gym, plan.loggedToday.length, readiness]);
+
+  const tick = (item: FlowItem, done: boolean) => {
+    const ticks = writeFlowTick(ymd(new Date()), item.id, done);
+    if (todayFlow) {
+      const next = new Set(todayFlow.done);
+      if (ticks.has(item.id)) next.add(item.id);
+      else next.delete(item.id);
+      setTodayFlow({ ...todayFlow, done: next });
+    }
+  };
+
+  const runFlow = (item: FlowItem) => {
+    if (item.action.kind === 'dd') {
+      document.querySelector('.dd-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (todayFlow) onRunFlow(item, todayFlow);
+  };
 
   const startTimer = () => {
     if (!slot) return;
@@ -131,6 +154,8 @@ export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadm
           Projected finish {plan.projectedFinish ? day(plan.projectedFinish) : '—'}.
         </p>
       )}
+
+      {todayFlow && <DailyFlow today={todayFlow} onRun={runFlow} onTick={tick} />}
 
       {slot && workout && (
         <section className={`dd-card dd-card--${workout.collection}`}>
@@ -245,8 +270,8 @@ export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadm
 
       {!slot && !plan.loggedToday.length && !plan.complete && (
         <section className="dd-card">
-          <div className="dd-card__eyebrow">{beforeStart ? `Starts ${day(program.settings.startDate)}` : 'Rest day'}</div>
-          <h2 className="dd-card__title">{beforeStart ? 'Not started yet' : 'Recover today'}</h2>
+          <div className="dd-card__eyebrow">{beforeStart ? `Starts ${day(program.settings.startDate)}` : 'No Dig Deeper today'}</div>
+          <h2 className="dd-card__title">{beforeStart ? 'Not started yet' : todayFlow?.flow.am.length ? 'Follow today’s order above' : 'Recover today'}</h2>
           {plan.next && (
             <p className="dd-card__note">
               Next: {DD_BY_ID.get(plan.next.workoutId)!.title}
@@ -263,28 +288,6 @@ export function DigDeeperToday({ program, readiness, gym, stairBase, onOpenRoadm
               </button>
             )}
           </div>
-        </section>
-      )}
-
-      {picks.length > 0 && (slot || plan.loggedToday.some((l) => l.type !== 'rest')) && (
-        <section className="dd-finishers">
-          <h2 className="dd-finishers__title">After your workout</h2>
-          <p className="dd-finishers__why">
-            Lift first, then cardio: your lifts get your freshest effort, and the stairs or rope burn well because you're already warm.
-          </p>
-          {picks.map((p) => {
-            const session = p.kind === 'stairs' ? stairSession(p.number, stairBase) : p.kind === 'rope' ? ropeSession(p.number) : saunaSession(p.number);
-            return (
-              <button key={p.kind} className="hub-card" onClick={() => onFinisher(p)}>
-                <span className="hub-card__head">
-                  <span className="hub-card__title">{session.title}</span>
-                  <span className="hub-card__meta">{Math.round(totalSeconds(session) / 60)} min ›</span>
-                </span>
-                <span className="hub-card__body">{session.summary}</span>
-                {p.note && <span className="hub-card__when">{p.note}</span>}
-              </button>
-            );
-          })}
         </section>
       )}
 

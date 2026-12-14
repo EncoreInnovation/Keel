@@ -35,7 +35,8 @@ export interface TodayProgramProps {
   onSkip: DigDeeperTodayProps['onSkip'];
   onRestDay: DigDeeperTodayProps['onRestDay'];
   onFinisher: DigDeeperTodayProps['onFinisher'];
-  stairBase?: number;
+  onRunFlow: DigDeeperTodayProps['onRunFlow'];
+  profile: DigDeeperTodayProps['profile'];
 }
 
 export interface TodayProps {
@@ -61,6 +62,7 @@ export interface TodayProps {
   onLogWeighIn: (entry: BodyMetricLog) => Promise<void>;
   goalWeight: number;
   birthday: { month: number; day: number };
+  events?: { label: string; date: string }[];
   onSwapExercise: (slotId: string, newExerciseId: string) => void;
   loadSwapCandidates: (slotId: string) => Promise<SwapCandidate[]>;
 }
@@ -83,6 +85,7 @@ export function Today({
   onLogWeighIn,
   goalWeight,
   birthday,
+  events,
   onSwapExercise,
   loadSwapCandidates,
 }: TodayProps) {
@@ -125,6 +128,7 @@ export function Today({
       <Countdowns
         now={Date.now()}
         birthday={birthday}
+        events={events}
         poundsToGo={latestWeight !== undefined ? latestWeight - goalWeight : undefined}
         onSelect={onOpenRoadmap}
       />
@@ -166,7 +170,8 @@ export function Today({
             program={program.state}
             readiness={program.readiness}
             gym={gyms.find((g) => g.id === activeGymId) ?? gyms[0]!}
-            stairBase={program.stairBase}
+            profile={program.profile}
+            onRunFlow={program.onRunFlow}
             onOpenRoadmap={onOpenRoadmap}
             onLog={program.onLog}
             onSkip={program.onSkip}

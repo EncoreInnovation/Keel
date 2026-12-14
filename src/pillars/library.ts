@@ -16,6 +16,7 @@
 import { PROTOCOLS } from '../ui/BreathPacer';
 import type { PillarSession } from './types';
 import { pelvicFloorSession } from './pelvicFloor';
+import { cooldownSession, warmupSession } from './warmCool';
 
 /**
  * Morning up-regulation, for early sessions. Daylight in the first hour after
@@ -425,11 +426,11 @@ const CONTROL: PillarSession = {
 /** Sessions grouped by when you'd reach for them — the Recover tab's layout. */
 export const PILLAR_GROUPS: { title: string; kinds: PillarSession['kind'][] }[] = [
   { title: 'Daily', kinds: ['pelvic', 'sigh'] },
-  { title: 'Before you train', kinds: ['activate', 'unlock'] },
+  { title: 'Before you train', kinds: ['warmup', 'activate', 'unlock'] },
   { title: 'Hips, core & stamina', kinds: ['hipflow', 'control'] },
   { title: 'Fix your posture', kinds: ['realign'] },
   { title: 'Calm down', kinds: ['reset', 'resonance'] },
-  { title: 'Recover deeper', kinds: ['nsdr'] },
+  { title: 'Recover deeper', kinds: ['cooldown', 'nsdr'] },
   { title: 'Mind', kinds: ['focus'] },
   { title: 'No energy to train', kinds: ['ground'] },
 ];
@@ -443,6 +444,9 @@ export const PILLAR_SESSIONS: Record<PillarSession['kind'], PillarSession> = {
   focus: FOCUS,
   // Level 0; the live session is built from practice count — see App.
   pelvic: pelvicFloorSession(0),
+  // Total-body versions; the daily flow opens the one matched to the day's focus.
+  warmup: warmupSession('total'),
+  cooldown: cooldownSession('total'),
   control: CONTROL,
   hipflow: HIP_FLOW,
   realign: REALIGN,

@@ -18,7 +18,9 @@ import {
   getPhysiqueLogs,
   getPostureLogs,
 } from '../storage/repository';
-import type { PillarKind, UserProfile } from '../engine/types';
+import type { ConditioningLog, PillarKind, UserProfile } from '../engine/types';
+import { clockText, max30Logs, MAX30_START, MAX30_TOTAL, maxOutTrends, nextMax30 } from '../programs/max30';
+import { parseYmd } from '../programs/digDeeper';
 import { COLLECTIONS, ddLiftTrends, ddRoadmap, ymd } from '../programs/digDeeper';
 import type { ProgramState } from '../state/program';
 import { goalProgress } from '../engine/goals';
@@ -50,6 +52,7 @@ interface Status {
   alignment?: AlignmentSummary;
   balance?: string;
   cardioMinutes?: number;
+  conditioning?: ConditioningLog[];
   intimacy?: IntimacyLog[];
 }
 
@@ -126,6 +129,7 @@ export function ProgressHub(props: ProgressHubProps) {
         alignment: alignmentSummary(posture, now),
         balance: unilateral.length ? describeGap(overallGap(unilateral)) : 'No one-sided lifts logged yet',
         cardioMinutes: cardioMinutesThisWeek(conditioning, now),
+        conditioning,
         intimacy,
       });
     })();
@@ -191,6 +195,7 @@ export function ProgressHub(props: ProgressHubProps) {
           </div>
         </button>
       )}
+      {status.conditioning && <Max30Card logs={status.conditioning} />}
       <IntimacyCard logs={status.intimacy} onOpen={props.onOpenIntimacy} />
       <HubCard
         title="Posture"
@@ -274,6 +279,39 @@ function IntimacyCard({ logs, onOpen }: { logs?: IntimacyLog[]; onOpen: () => vo
       <div className="hub-card__body">Five private questions on erections and control — the way to see whether all this training is working.</div>
       <div className="hub-card__when">
         <strong>Check:</strong> Monthly. Stored only on this phone.
+      </div>
+    </div>
+  );
+}
+
+/** INSANITY MAX:30: how far through the 40 workouts, and whether the Max Out times are climbing. */
+function Max30Card({ logs }: { logs: ConditioningLog[] }) {
+  const start = parseYmd(MAX30_START).getTime();
+  const done = max30Logs(logs, start).length;
+  const next = nextMax30(logs, start);
+  const trends = maxOutTrends(logs).slice(0, 5);
+  return (
+    <div className="hub-card hub-card--static">
+      <div className="hub-card__head">
+        <span className="hub-card__title">Insanity MAX:30</span>
+      </div>
+      <div className="hub-card__status">
+        {done} of {MAX30_TOTAL} workouts{next ? ` · next: ${next.title}` : ' · complete'}
+      </div>
+      {trends.length > 0 ? (
+        <ul className="dd-trends">
+          {trends.map((t) => (
+            <li key={t.title} className="dd-trends__row">
+              <span>{t.title}</span>
+              <span data-numeric>{t.times > 1 ? `${clockText(t.first)} → ${clockText(t.latest)}` : clockText(t.latest)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="hub-card__body">Your Max Out time per workout shows here — it should climb each time a workout comes round.</div>
+      )}
+      <div className="hub-card__when">
+        <strong>Check:</strong> Weekly. Three a week alongside Dig Deeper: Monday and Wednesday nights off, plus Saturday.
       </div>
     </div>
   );

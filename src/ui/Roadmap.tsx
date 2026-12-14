@@ -78,6 +78,7 @@ export function Roadmap({ profile, program, onBack }: RoadmapProps) {
       <Countdowns
         now={now}
         birthday={goals.birthday}
+        events={profile.events}
         poundsToGo={progress?.weight ? progress.weight.latest - progress.weight.target : undefined}
       />
 

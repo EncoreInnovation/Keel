@@ -91,6 +91,28 @@ export function stairSession(n: number, base = DEFAULT_STAIR_BASE): FinisherSess
   return session;
 }
 
+/**
+ * A fixed steady session — Sunday's 40 minutes, a taper day's 15. Sits
+ * outside the 24-session program: it's logged without a session number, so
+ * it never moves the program on or back.
+ */
+export function stairSteady(minutes: number, base = DEFAULT_STAIR_BASE): FinisherSession {
+  const easy = Math.max(1, base - 2);
+  const steady = Math.max(1, minutes - 5);
+  return {
+    kind: 'stairs',
+    number: 0,
+    total: 0,
+    title: `Stair climber — ${minutes} min steady`,
+    summary: `${steady} min steady at level ${base}`,
+    segments: [
+      { label: 'Warm-up', seconds: 3 * MIN, level: easy, cue: 'Easy pace' },
+      { label: 'Steady', seconds: steady * MIN, level: base, cue: 'A pace you can talk at — tall chest, light hands' },
+      { label: 'Cool-down', seconds: 2 * MIN, level: easy, cue: 'Bring the breathing down' },
+    ],
+  };
+}
+
 /* ------------------------------------------------------------------ *
  * Jump rope
  *

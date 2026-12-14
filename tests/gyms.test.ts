@@ -234,10 +234,21 @@ describe('upgradeGyms', () => {
     const nh = upgraded.gyms.find((g) => g.id === 'fc-north-hills')!;
     expect(nh.equipment).toContain('stairClimber');
     expect(nh.sauna).toBe(true);
-    expect(upgraded.program).toMatchObject({ kind: 'dig-deeper', startDate: '2026-10-26' });
+    expect(upgraded.program).toMatchObject({ kind: 'dig-deeper', startDate: '2026-12-14' });
     // Removing the stair climber afterwards sticks.
     const edited = { ...upgraded, gyms: upgraded.gyms.map((g) => (g.id === 'fc-north-hills' ? { ...g, equipment: g.equipment.filter((e) => e !== 'stairClimber') } : g)) };
     expect(upgradeGyms(edited)).toBe(edited);
+  });
+
+  it('restarts the October Dig Deeper run on Dec 14 and adds the Miami trip, once', () => {
+    const oct = { ...saved(oldApartment), inventoryRev: 2, program: { kind: 'dig-deeper' as const, startDate: '2026-10-26', trainingDays: [1, 2, 3, 4, 5, 6], includeCardio: true } };
+    const upgraded = upgradeGyms(oct);
+    expect(upgraded.program).toEqual({ kind: 'dig-deeper', startDate: '2026-12-14', trainingDays: [1, 2, 3, 4, 5], includeCardio: false });
+    expect(upgraded.events).toEqual([{ label: 'Miami trip', date: '2027-01-21' }]);
+    expect(upgradeGyms(upgraded)).toBe(upgraded);
+    // A start date the user set themselves is kept.
+    const mine = { ...oct, program: { ...oct.program, startDate: '2026-12-01' } };
+    expect(upgradeGyms(mine).program!.startDate).toBe('2026-12-01');
   });
 
   it('keeps a program already chosen', () => {

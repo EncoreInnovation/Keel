@@ -10,12 +10,14 @@ const dateLabel = (t: number) => new Date(t).toLocaleDateString(undefined, { mon
 export interface CountdownsProps {
   now: number;
   birthday?: { month: number; day: number };
+  /** One-off dates such as a trip. */
+  events?: { label: string; date: string }[];
   /** Pounds left to the weight goal — shown under the Q4 tile. */
   poundsToGo?: number;
   onSelect?: () => void;
 }
 
-export function Countdowns({ now, birthday, poundsToGo, onSelect }: CountdownsProps) {
+export function Countdowns({ now, birthday, events, poundsToGo, onSelect }: CountdownsProps) {
   const sub = (c: Countdown) => {
     if (c.id === 'q4' && poundsToGo !== undefined) {
       return poundsToGo > 0 ? `${Math.round(poundsToGo * 10) / 10} lb to go` : 'Weight goal hit';
@@ -25,7 +27,7 @@ export function Countdowns({ now, birthday, poundsToGo, onSelect }: CountdownsPr
 
   return (
     <div className="countdowns" role="list" aria-label="Countdowns">
-      {countdowns(now, birthday).map((c) => {
+      {countdowns(now, birthday, events).map((c) => {
         const content = (
           <>
             <span className="countdowns__label">{c.label}</span>
@@ -37,11 +39,11 @@ export function Countdowns({ now, birthday, poundsToGo, onSelect }: CountdownsPr
           </>
         );
         return onSelect ? (
-          <button key={c.id} role="listitem" className={`countdowns__tile countdowns__tile--${c.id}`} onClick={onSelect}>
+          <button key={c.id} role="listitem" className={`countdowns__tile countdowns__tile--${c.id.startsWith('event') ? 'event' : c.id}`} onClick={onSelect}>
             {content}
           </button>
         ) : (
-          <div key={c.id} role="listitem" className={`countdowns__tile countdowns__tile--${c.id}`}>
+          <div key={c.id} role="listitem" className={`countdowns__tile countdowns__tile--${c.id.startsWith('event') ? 'event' : c.id}`}>
             {content}
           </div>
         );

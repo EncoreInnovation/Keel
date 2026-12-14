@@ -14,6 +14,9 @@
 import type { Gym, UserProfile } from '../engine/types';
 import { DEFAULT_DD_SETTINGS } from '../programs/digDeeper';
 
+/** Dates the countdown strip shows besides Q4, birthday and the seasons. */
+export const DEFAULT_EVENTS = [{ label: 'Miami trip', date: '2027-01-21' }];
+
 /** 2×25 and 6×10 — one pair of 25s, three pairs of 10s. Shared across both bars. */
 const HOME_PLATES = { plates: [25, 10], pairsPerPlate: [1, 3] };
 
@@ -126,7 +129,7 @@ export const DEFAULT_GYMS: Gym[] = [HOME_GYM, APARTMENT_GYM, FC_NORTH_HILLS_GYM,
 const OLD_APARTMENT_KETTLEBELLS = [25, 35, 45];
 
 /** Bumped whenever `upgradeGyms` learns a new one-time change. */
-export const INVENTORY_REV = 2;
+export const INVENTORY_REV = 3;
 
 /**
  * Bring a saved profile up to date with what's been learned since it was set
@@ -165,6 +168,16 @@ export function upgradeGyms(profile: UserProfile): UserProfile {
       return g;
     });
     next = { ...next, program: next.program ?? { kind: 'dig-deeper', ...DEFAULT_DD_SETTINGS } };
+    changed = true;
+  }
+
+  if (rev < 3) {
+    // The 40-day cruise push: Dig Deeper restarts at Week 1 on Mon Dec 14
+    // (Mon–Fri), and the Miami trip on Thu Jan 21 joins the countdowns.
+    if (next.program?.kind === 'dig-deeper' && next.program.startDate === '2026-10-26') {
+      next = { ...next, program: { kind: 'dig-deeper', ...DEFAULT_DD_SETTINGS } };
+    }
+    if (!next.events) next = { ...next, events: [...DEFAULT_EVENTS] };
     changed = true;
   }
 

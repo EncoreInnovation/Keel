@@ -38,6 +38,15 @@ describe('countdowns', () => {
     expect(days(at(2026, 10, 1)).q4).toBe(91);
   });
 
+  it('adds the trip and keeps the four nearest dates', () => {
+    const trip = [{ label: 'Miami trip', date: '2027-01-21' }];
+    const c = countdowns(at(2026, 12, 14), undefined, trip);
+    expect(c.map((x) => `${x.label} ${x.days}`)).toEqual(['Q4 ends 17', 'Miami trip 38', 'Birthday 62', 'Spring 96']);
+    // Gone the day after.
+    expect(countdowns(at(2027, 1, 22), undefined, trip).some((x) => x.label === 'Miami trip')).toBe(false);
+    expect(countdowns(at(2027, 1, 21), undefined, trip).find((x) => x.label === 'Miami trip')!.days).toBe(0);
+  });
+
   it('uses a birthday from the profile', () => {
     const c = countdowns(at(2026, 10, 22), { month: 11, day: 1 });
     expect(c.find((x) => x.id === 'birthday')!.days).toBe(10);

@@ -8,7 +8,8 @@ import {
   type DDLog,
 } from '../src/programs/digDeeper';
 
-const S = DEFAULT_DD_SETTINGS; // Mon Oct 26 2026, Mon–Sat, with Saturday cardio
+// The first run: Mon Oct 26 2026, Mon–Sat, with Saturday cardio.
+const S = { startDate: '2026-10-26', trainingDays: [1, 2, 3, 4, 5, 6], includeCardio: true };
 const title = (id?: string) => (id ? DD_BY_ID.get(id)!.title : undefined);
 let n = 0;
 const log = (date: string, slotId: string, type: DDLog['type'] = 'completed', performed?: string): DDLog => ({
@@ -81,6 +82,23 @@ describe('Dig Deeper schedule', () => {
     const plan = computeDDPlan(S, computeDDPlan(S, [], '2026-10-26').slots.map((s) => log('2027-01-16', s.id)), '2027-01-17');
     expect(plan.complete).toBe(true);
     expect(plan.next).toBeUndefined();
+  });
+});
+
+describe('restarting the program', () => {
+  it('starts the Dec 14 run at Week 1, ignoring logs from the October run', () => {
+    const old = [log('2026-10-26', 'w1d1'), log('2026-10-27', 'w1d2')];
+    const plan = computeDDPlan(DEFAULT_DD_SETTINGS, old, '2026-12-14');
+    expect(title(plan.today?.workoutId)).toBe('Upper Body Circuit 1');
+    expect(plan.done).toBe(0);
+    expect(plan.total).toBe(60); // Mon–Fri, no Saturday cardio
+  });
+
+  it('runs Mon–Fri with weekends off', () => {
+    const plan = computeDDPlan(DEFAULT_DD_SETTINGS, [], '2026-12-14');
+    expect(plan.projection.slice(0, 6).map((p) => p.date)).toEqual([
+      '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21',
+    ]);
   });
 });
 

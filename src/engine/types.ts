@@ -254,6 +254,8 @@ export const PILLAR_KINDS = [
   'nsdr',
   'focus',
   'pelvic',
+  'warmup',
+  'cooldown',
   'control',
   'hipflow',
   'realign',
@@ -380,8 +382,10 @@ export interface ConditioningLog {
   muscles?: Partial<MuscleMap>;
   /** Which session of a progressive finisher program this was (stairs, rope). */
   finisherSession?: number;
-  /** The Dig Deeper workout behind a 'dig-deeper' entry, e.g. 'sd6'. */
+  /** The program workout behind the entry: a Dig Deeper id ('sd6') or 'max30:<n>'. */
   programWorkoutId?: string;
+  /** INSANITY MAX:30's "Max Out" time — when you first had to stop — in seconds. */
+  maxOutSec?: number;
   /** How the session felt against its target; drives finisher progression. */
   rating?: FinisherRating;
 }
@@ -556,6 +560,8 @@ export interface UserProfile {
   goalBodyFatPct?: number;
   /** For the birthday countdown. Month is 1-based. */
   birthday?: { month: number; day: number };
+  /** One-off dates to count down to (a trip), local YYYY-MM-DD. */
+  events?: { label: string; date: string }[];
   /**
    * An outside lifting program that replaces COLOSSUS's own sessions while it
    * runs. Absent or 'colossus' means COLOSSUS generates the lifting.

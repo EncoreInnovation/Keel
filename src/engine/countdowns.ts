@@ -10,7 +10,7 @@
 
 const DAY_MS = 86_400_000;
 
-export type CountdownId = 'q4' | 'birthday' | 'spring' | 'summer';
+export type CountdownId = 'q4' | 'birthday' | 'spring' | 'summer' | `event-${number}`;
 
 export interface Countdown {
   id: CountdownId;
@@ -43,12 +43,32 @@ function next(now: number, month: number, day: number): { date: number; days: nu
 
 export const DEFAULT_BIRTHDAY = { month: 2, day: 14 };
 
-export function countdowns(now: number, birthday = DEFAULT_BIRTHDAY): Countdown[] {
+/** Local midnight of the next birthday (today counts). */
+export function nextBirthday(now: number, birthday = DEFAULT_BIRTHDAY): number {
+  return next(now, birthday.month, birthday.day).date;
+}
+
+/** The strip has room for four; the nearest dates win. */
+export const MAX_COUNTDOWNS = 4;
+
+export function countdowns(
+  now: number,
+  birthday = DEFAULT_BIRTHDAY,
+  events: { label: string; date: string }[] = [],
+): Countdown[] {
   const list: Countdown[] = [];
+  const today = new Date(now);
+  const todayNumber = dayNumber(today.getFullYear(), today.getMonth(), today.getDate());
+  events.forEach((e, i) => {
+    const [y, m, d] = e.date.split('-').map(Number);
+    const days = dayNumber(y!, m! - 1, d!) - todayNumber;
+    // A one-off date shows until its day has passed.
+    if (days >= 0) list.push({ id: `event-${i}`, label: e.label, date: new Date(y!, m! - 1, d!).getTime(), days });
+  });
   // Q4 only means something while you're in it.
   if (new Date(now).getMonth() >= 9) list.push({ id: 'q4', label: 'Q4 ends', ...next(now, 12, 31) });
   list.push({ id: 'birthday', label: 'Birthday', ...next(now, birthday.month, birthday.day) });
   list.push({ id: 'spring', label: 'Spring', ...next(now, SPRING.month, SPRING.day) });
   list.push({ id: 'summer', label: 'Summer', ...next(now, SUMMER.month, SUMMER.day) });
-  return list;
+  return list.sort((a, b) => a.days - b.days).slice(0, MAX_COUNTDOWNS);
 }

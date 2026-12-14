@@ -41,6 +41,9 @@ import { upgradeGyms } from './config/gyms';
 import { DigDeeperLog } from './ui/DigDeeperLog';
 import { clearTimer, timerMinutes } from './ui/DigDeeperToday';
 import { IntervalPlayer } from './ui/IntervalPlayer';
+import { Max30Log } from './ui/Max30Log';
+import { cooldownSession, warmupSession, type TrainingFocus } from './pillars/warmCool';
+import type { Max30Workout } from './programs/max30';
 import { IntimacyCheckin } from './ui/IntimacyCheckin';
 import { ymd, type DDSlot } from './programs/digDeeper';
 import {
@@ -50,12 +53,14 @@ import {
   SAUNA_GUIDANCE,
   saunaSession,
   stairSession,
+  stairSteady,
   type FinisherResult,
   type FinisherSession,
 } from './programs/finishers';
 import {
   loadProgram,
   logFinisher,
+  logMax30,
   logWorkout,
   programDay,
   type FinisherPick,
@@ -74,6 +79,7 @@ import {
 } from './state/sessionController';
 import {
   appendBodyMetric,
+  getConditioningLogs,
   getPillarLogs,
   getProfile,
   getProgramReadiness,
@@ -83,7 +89,7 @@ import {
 } from './storage/repository';
 import { pelvicFloorSession } from './pillars/pelvicFloor';
 import type { PillarSession } from './pillars/types';
-import type { BodyMetricLog, Exercise, GymId, PillarKind, UserProfile } from './engine/types';
+import type { BodyMetricLog, ConditioningLog, Exercise, GymId, PillarKind, UserProfile } from './engine/types';
 import { resolveGoals } from './engine/goals';
 
 const catalog = CATALOG as Exercise[];
@@ -115,6 +121,7 @@ type Screen =
   | 'physiqueCompare'
   | 'ddLog'
   | 'finisher'
+  | 'max30'
   | 'intimacyCheckin';
 
 export default function App() {
@@ -132,6 +139,7 @@ export default function App() {
   const [program, setProgram] = useState<ProgramState | undefined>();
   const [programReadiness, setProgramReadiness] = useState<number | undefined>();
   const [ddLogTarget, setDdLogTarget] = useState<{ mode: 'completed' | 'substitute'; slot: DDSlot; performed: string } | undefined>();
+  const [max30Target, setMax30Target] = useState<{ workout: Max30Workout; history: ConditioningLog[] } | undefined>();
   const [finisher, setFinisher] = useState<{ pick: FinisherPick; session: FinisherSession; replacesSlot?: DDSlot } | undefined>();
 
   useEffect(() => {
@@ -369,7 +377,9 @@ export default function App() {
 
   function openFinisher(pick: FinisherPick, replacesSlot?: DDSlot) {
     const session =
-      pick.kind === 'stairs'
+      pick.kind === 'stairs' && pick.steadyMinutes
+        ? stairSteady(pick.steadyMinutes, profile?.stairBaseLevel)
+        : pick.kind === 'stairs'
         ? stairSession(pick.number, profile?.stairBaseLevel)
         : pick.kind === 'rope'
           ? ropeSession(pick.number)
@@ -470,9 +480,12 @@ export default function App() {
     setScreen(tab);
   };
   const back = () => setScreen(lastTab);
-  const openPillar = (kind: PillarKind) => {
+  const openPillar = (kind: PillarKind, focus?: TrainingFocus) => {
     setPillar(kind);
     setPillarSession(undefined);
+    // Warm-up and cool-down follow what today trains; from the Recover tab they're total-body.
+    if (kind === 'warmup') setPillarSession(warmupSession(focus ?? 'total'));
+    if (kind === 'cooldown') setPillarSession(cooldownSession(focus ?? 'total'));
     if (kind === 'pelvic') {
       void getPillarLogs().then((logs) =>
         setPillarSession(pelvicFloorSession(logs.filter((l) => l.kind === 'pelvic' && l.completedAt).length)),
@@ -506,7 +519,21 @@ export default function App() {
                   void handleProgramLog({ type: 'skipped', date: todayYmd, slotId: slot.id, scheduledWorkoutId: slot.workoutId }),
                 onRestDay: () => void handleProgramLog({ type: 'rest', date: todayYmd }),
                 onFinisher: openFinisher,
-                stairBase: profile.stairBaseLevel,
+                profile,
+                onRunFlow: (item, todayFlow) => {
+                  const a = item.action;
+                  if (a.kind === 'pillar') openPillar(a.pillar, a.focus);
+                  else if (a.kind === 'finisher') {
+                    const number = a.finisher === 'stairs' ? todayFlow.stairNumber : a.finisher === 'rope' ? todayFlow.ropeNumber : todayFlow.saunaVisits;
+                    openFinisher({ kind: a.finisher, number, steadyMinutes: a.steadyMinutes });
+                  } else if (a.kind === 'max30' && todayFlow.max30) {
+                    const workout = todayFlow.max30;
+                    void getConditioningLogs().then((history) => {
+                      setMax30Target({ workout, history });
+                      setScreen('max30');
+                    });
+                  }
+                },
               }
             : undefined
         }
@@ -524,6 +551,7 @@ export default function App() {
         onLogWeighIn={handleLogWeighIn}
         goalWeight={resolveGoals(profile, Date.now()).weight}
         birthday={resolveGoals(profile, Date.now()).birthday}
+        events={profile.events}
         onSwapExercise={(slotId, exerciseId) => void handleSwapExercise(slotId, exerciseId)}
         loadSwapCandidates={handleLoadSwapCandidates}
       />,
@@ -665,6 +693,21 @@ export default function App() {
         logs={program.logs}
         initialMinutes={timerMinutes(ddLogTarget.slot.id, Date.now())}
         onSave={handleProgramLog}
+        onCancel={showToday}
+      />
+    );
+  }
+
+  if (screen === 'max30' && max30Target) {
+    return (
+      <Max30Log
+        workout={max30Target.workout}
+        history={max30Target.history}
+        onSave={async (minutes, maxOutSec, effort) => {
+          await logMax30(max30Target.workout, minutes, maxOutSec, effort, Date.now());
+          setMax30Target(undefined);
+          showToday();
+        }}
         onCancel={showToday}
       />
     );

@@ -4,7 +4,7 @@
  * when a muscle-safe pace would get you there instead.
  */
 
-import { countdowns } from '../engine/countdowns';
+import { nextBirthday } from '../engine/countdowns';
 import type { GoalProgress, GoalStatus, MetricGoal, ResolvedGoals } from '../engine/goals';
 
 const STATUS_LABEL: Record<GoalStatus, string> = {
@@ -54,7 +54,7 @@ export interface GoalsPanelProps {
 
 export function GoalsPanel({ progress, goals, now }: GoalsPanelProps) {
   const deadline = day(goals.deadline);
-  const birthday = countdowns(now, goals.birthday).find((c) => c.id === 'birthday')!.date;
+  const birthday = nextBirthday(now, goals.birthday);
 
   if (!progress || (!progress.weight && !progress.bodyFat && !progress.visceral)) {
     return (
