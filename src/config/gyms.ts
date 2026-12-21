@@ -123,7 +123,23 @@ export const FC_NORTH_HILLS_GYM: Gym = { id: 'fc-north-hills', name: 'FC North H
 /** Fitness Connection RTP, 4700 Emperor Blvd, Durham — the one near RDU. */
 export const FC_RTP_GYM: Gym = { id: 'fc-rtp', name: 'FC RTP', ...FC_STANDARD };
 
-export const DEFAULT_GYMS: Gym[] = [HOME_GYM, APARTMENT_GYM, FC_NORTH_HILLS_GYM, FC_RTP_GYM];
+/**
+ * Planet Fitness, Glenwood Ave, Raleigh — where training started on Dec 21.
+ * A standard Planet Fitness floor, NOT confirmed for this club: dumbbells to
+ * 75, benches, a Smith machine, cables, selectorized machines, pull-up
+ * handles (assisted pull-up machine or cable crossover) and StairMasters; no barbells, no squat rack, no kettlebells and no sauna.
+ * Correct it in Settings once you've walked the floor.
+ */
+export const PF_GLENWOOD_GYM: Gym = {
+  id: 'pf-glenwood',
+  name: 'PF Glenwood',
+  dumbbells: Array.from({ length: 15 }, (_, i) => (i + 1) * 5), // 5–75
+  dumbbellsPaired: true,
+  kettlebells: [],
+  equipment: ['bodyweight', 'dumbbell', 'bench', 'cable', 'smithMachine', 'machine', 'legPress', 'pullupBar', 'mat', 'wall', 'chair', 'stairClimber'],
+};
+
+export const DEFAULT_GYMS: Gym[] = [HOME_GYM, APARTMENT_GYM, PF_GLENWOOD_GYM, FC_NORTH_HILLS_GYM, FC_RTP_GYM];
 
 /** What the apartment kettlebells were guessed as before the real ones were counted. */
 const OLD_APARTMENT_KETTLEBELLS = [25, 35, 45];
@@ -139,7 +155,7 @@ function goalsUntouched(p: UserProfile): boolean {
 }
 
 /** Bumped whenever `upgradeGyms` learns a new one-time change. */
-export const INVENTORY_REV = 4;
+export const INVENTORY_REV = 5;
 
 /**
  * Bring a saved profile up to date with what's been learned since it was set
@@ -198,6 +214,15 @@ export function upgradeGyms(profile: UserProfile): UserProfile {
     if (goalsUntouched(next)) {
       next = { ...next, goalDate: TRIP_GOAL.date, goalWeight: TRIP_GOAL.weight, goalBodyFatPct: TRIP_GOAL.bodyFatPct };
     }
+    changed = true;
+  }
+
+  if (rev < 5 && !gyms.some((g) => g.id === PF_GLENWOOD_GYM.id)) {
+    // Dec 21: training moves to Planet Fitness Glenwood. The FC clubs stay one tap away.
+    gyms = [...gyms, { ...PF_GLENWOOD_GYM, dumbbells: [...PF_GLENWOOD_GYM.dumbbells], equipment: [...PF_GLENWOOD_GYM.equipment] }];
+    next = { ...next, activeGymId: PF_GLENWOOD_GYM.id };
+    changed = true;
+  } else if (rev < 5) {
     changed = true;
   }
 

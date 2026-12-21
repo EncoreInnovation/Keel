@@ -263,6 +263,21 @@ describe('upgradeGyms', () => {
     expect(mine.goalBodyFatPct).toBeUndefined();
   });
 
+  it('adds PF Glenwood once and trains there — no sauna, FC still one tap away', () => {
+    const rev4 = { ...saved(oldApartment), inventoryRev: 4 };
+    const up = upgradeGyms(rev4);
+    const pf = up.gyms.find((g) => g.id === 'pf-glenwood')!;
+    expect(up.activeGymId).toBe('pf-glenwood');
+    expect(pf.sauna).toBeUndefined();
+    expect(pf.equipment).toContain('stairClimber');
+    expect(pf.equipment).not.toContain('barbell');
+    expect(up.gyms.some((g) => g.id === 'fc-north-hills')).toBe(true);
+    expect(upgradeGyms(up)).toBe(up);
+    // Switching back to FC afterwards sticks.
+    const back = { ...up, activeGymId: 'fc-north-hills' as const };
+    expect(upgradeGyms(back)).toBe(back);
+  });
+
   it('keeps a program already chosen', () => {
     const mine = { ...saved(oldApartment), program: { kind: 'colossus' as const, startDate: '2026-11-02', trainingDays: [1, 3, 5], includeCardio: false } };
     expect(upgradeGyms(mine).program!.kind).toBe('colossus');

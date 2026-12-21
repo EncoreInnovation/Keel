@@ -498,7 +498,7 @@ export interface PrescribedSession {
  * Gyms
  * ------------------------------------------------------------------ */
 
-export type GymId = 'home' | 'apartment' | 'fc-north-hills' | 'fc-rtp';
+export type GymId = 'home' | 'apartment' | 'fc-north-hills' | 'fc-rtp' | 'pf-glenwood';
 
 /**
  * A loadable bar: its own weight plus the plate pairs available for it.
