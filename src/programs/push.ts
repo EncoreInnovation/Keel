@@ -282,10 +282,11 @@ export function dailyFlow(input: FlowInput): DailyFlow {
     note = 'Wiped out today: swap the morning session for a 30–45 min incline walk and get to bed early. Back to full speed tomorrow.';
   }
   if (taper && push?.day !== PUSH_DAYS && !(input.readiness !== undefined && input.readiness <= 2)) {
-    note += ' Trip-ready: 8 hours of sleep, go light on alcohol, Pelvic Floor and Control every day.';
+    note += ' Look-sharp week: a gallon of water every day (no cutting), sodium steady — no new or salty restaurant food — 8 hours of sleep, light on alcohol, Pelvic Floor and Control every day.';
+    if (push?.day === PUSH_DAYS - 1) note += ' You fly tomorrow: add about 50 g of carbs today (rice, oats) for fuller muscles.';
   }
   if (push?.day === PUSH_DAYS) {
-    note = 'Day 40 — travel day. Light session if you want one, then pack. On the trip: a couple of drinks, not a lot; 5 minutes of Pelvic Floor a day; slow breathing when you need control.';
+    note = 'Day 40 — travel day. 10-minute pump before you leave: 3 rounds of push-ups, curls and lateral raises. Then pack. On the trip: a couple of drinks, not a lot; 5 minutes of Pelvic Floor a day; slow breathing when you need control.';
   }
   return { push, am, pm, pmTitle: workNight ? 'Work night' : 'Night off', note };
 }

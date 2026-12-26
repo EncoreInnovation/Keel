@@ -14,6 +14,12 @@ export interface Tip {
 
 export const COACHING_TIPS: Tip[] = [
   {
+    id: 'c-shirtless',
+    title: 'Shirtless confidence',
+    body: 'What changes the look most in a month: a smaller waist, fuller shoulders and upper back, less bloat, and standing tall. So measure the waist weekly, keep the lifts climbing, keep water and sodium steady, and sleep. The stack: creatine is the best-proven supplement there is (and adds 1–3 lb of water — not fat); dextrose belongs only in the post-workout shake; caffeine patches give a modest lift in energy and calories burned, with an unknown dose through the skin, so don’t stack them with coffee or pre-workout; herbal “vitality” patches have weak evidence — check for yohimbine. None of them replace the calorie target and 225 g of protein.',
+    source: 'Kreider et al., JISSN 2017 (creatine); Guest et al., JISSN 2021 (caffeine); Cimolai & Cimolai, Eur J Clin Pharmacol 2011 (yohimbine)',
+  },
+  {
     id: 'c-roll',
     title: 'Roller and massage gun',
     body: 'Both ease soreness and loosen a muscle for a while — they don’t build anything, and they don’t replace sleep and protein. Gun: low speed, keep it moving, never on bone, joints, the spine or the front of the neck. Before training it loosens without costing strength.',

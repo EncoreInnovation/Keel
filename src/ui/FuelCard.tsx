@@ -138,9 +138,11 @@ export function FuelCard({ profile, now, onOpenFood, refreshKey }: FuelCardProps
       </div>
       {pace.tooFast && (
         <p className="fuel__note fuel__note--warn">
-          Losing about {pace.perWeek} lb a week — faster than muscle can keep up with. Add about 200 kcal of carbs on training days (rice, oats, fruit).
+          Losing about {pace.perWeek} lb a week — that’s the push. Keep protein at target and the lifts climbing. If your Dig Deeper weights drop two
+          sessions running, add about 200 kcal of carbs on training days.
         </p>
       )}
+      <p className="fuel__note">Push harder with steps and stairs, not by eating under 2,000 kcal — muscle is what shows shirtless.</p>
       {targets.proteinFromLeanMass && <p className="fuel__note">Protein set from your lean mass ({Math.round(fatFree!)} lb).</p>}
 
       <div className="fuel__chips">

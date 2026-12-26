@@ -12,6 +12,7 @@ import {
   FC_NORTH_HILLS_GYM,
   HOME_GYM,
   upgradeGyms,
+  TRIP_GOAL,
 } from '../src/config/gyms';
 import { createBlock, HYBRID_BLOCK_DAYS, generateSession, withGymLocks } from '../src/engine/blocks';
 import { achievableLoads } from '../src/engine/loading';
@@ -254,13 +255,24 @@ describe('upgradeGyms', () => {
   it('moves untouched goals to the Miami trip (278 lb, 21% by Jan 21), but never goals you set', () => {
     const rev3 = { ...saved(oldApartment), inventoryRev: 3 };
     const up = upgradeGyms(rev3);
-    expect(up.goalWeight).toBe(278);
-    expect(up.goalBodyFatPct).toBe(21);
+    // rev 4 set the trip goal (278 / 21%); rev 6 then moved it to the push goal he chose.
+    expect(up.goalWeight).toBe(270);
+    expect(up.goalBodyFatPct).toBe(20);
     expect(new Date(up.goalDate!).toDateString()).toBe(new Date(2027, 0, 21).toDateString());
     expect(upgradeGyms(up)).toBe(up);
     const mine = upgradeGyms({ ...rev3, goalWeight: 260 });
     expect(mine.goalWeight).toBe(260);
     expect(mine.goalBodyFatPct).toBeUndefined();
+  });
+
+  it('moves the app-set 278 trip goal to 270 / 20%, once, and leaves a goal you typed', () => {
+    const rev5 = { ...saved(oldApartment), inventoryRev: 5, goalWeight: 278, goalBodyFatPct: 21, goalDate: TRIP_GOAL.date };
+    const up = upgradeGyms(rev5);
+    expect(up.goalWeight).toBe(270);
+    expect(up.goalBodyFatPct).toBe(20);
+    expect(up.goalDate).toBe(TRIP_GOAL.date);
+    expect(upgradeGyms(up)).toBe(up);
+    expect(upgradeGyms({ ...rev5, goalWeight: 275 }).goalWeight).toBe(275);
   });
 
   it('adds PF Glenwood once and trains there — no sauna, FC still one tap away', () => {

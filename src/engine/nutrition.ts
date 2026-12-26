@@ -222,4 +222,5 @@ export const DEFAULT_MEALS: SavedMeal[] = [
   { id: 'meal-preshift', name: 'Pre-shift meal', protein: 45, carbs: 50, fat: 15, fiber: 8, kcal: kcalOf({ protein: 45, carbs: 50, fat: 15 }) },
   { id: 'meal-kings', name: 'Snack at Kings', protein: 30, carbs: 20, fat: 10, fiber: 3, kcal: kcalOf({ protein: 30, carbs: 20, fat: 10 }) },
   { id: 'meal-aftershift', name: 'After-shift meal', protein: 30, carbs: 15, fat: 15, fiber: 4, kcal: kcalOf({ protein: 30, carbs: 15, fat: 15 }) },
+  { id: 'meal-dextrose', name: 'Dextrose 25 g (post-workout)', protein: 0, carbs: 25, fat: 0, fiber: 0, kcal: 100 },
 ];

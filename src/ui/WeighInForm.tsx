@@ -76,8 +76,8 @@ export function WeighInForm({ onSave }: WeighInFormProps) {
   return (
     <div className="weigh-in">
       <div className="weigh-in__row">
-        {field('Weight (lb)', weight, setWeight, 'e.g. 284.3')}
-        {field('Waist (in)', waist, setWaist, 'at the navel')}
+        {field('Waist (in) — your shirtless number', waist, setWaist, 'at the navel')}
+        {field('Weight (lb)', weight, setWeight, 'e.g. 294.5')}
       </div>
       <div className="weigh-in__group">From your smart scale (optional)</div>
       <div className="weigh-in__row">

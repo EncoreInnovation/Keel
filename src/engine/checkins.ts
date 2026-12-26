@@ -15,7 +15,10 @@ export function weighInDue(metrics: BodyMetricLog[], now: number): boolean {
   return !last || now - last.at >= WEIGH_IN_EVERY_DAYS * DAY_MS;
 }
 
-export function physiqueDue(logs: PhysiqueLog[], now: number): boolean {
+/** During the cruise push photos come every two weeks — the change is fast enough to see. */
+export const PUSH_PHOTOS_EVERY_DAYS = 14;
+
+export function physiqueDue(logs: PhysiqueLog[], now: number, everyDays = PHOTOS_EVERY_DAYS): boolean {
   const last = logs.at(-1);
-  return !last || now - last.at >= PHOTOS_EVERY_DAYS * DAY_MS;
+  return !last || now - last.at >= everyDays * DAY_MS;
 }

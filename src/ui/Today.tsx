@@ -18,7 +18,7 @@ import type { Recommendation } from '../pillars/recommend';
 import { loadRecommendations } from '../state/recommendations';
 import { RecommendationCard } from './RecommendationCard';
 import { getBodyMetrics, getCompletedSessions, getPhysiqueLogs } from '../storage/repository';
-import { physiqueDue, weighInDue } from '../engine/checkins';
+import { physiqueDue, PUSH_PHOTOS_EVERY_DAYS, weighInDue } from '../engine/checkins';
 import type { SwapCandidate } from '../state/sessionController';
 import { SessionPreview } from './SessionPreview';
 import { DigDeeperToday, type DigDeeperTodayProps } from './DigDeeperToday';
@@ -118,7 +118,7 @@ export function Today({
       setShowWeighIn(weighInDue(m, now));
       setLatestWeight([...m].sort((a, b) => a.at - b.at).filter((x) => x.weight !== undefined).at(-1)?.weight);
     });
-    void getPhysiqueLogs().then((l) => !cancelled && setShowPhotos(physiqueDue(l, now)));
+    void getPhysiqueLogs().then((l) => !cancelled && setShowPhotos(physiqueDue(l, now, pushDay(ymd(new Date(now))) ? PUSH_PHOTOS_EVERY_DAYS : undefined)));
     const day = program ? programDay(program.state, program.readiness) : undefined;
     void loadRecommendations(CATALOG as Exercise[], prescription, now, day).then((r) => !cancelled && setRecommendation(r[0]));
     void getCompletedSessions().then((sessions) => {

@@ -28,7 +28,7 @@ describe('details under each step', () => {
   it('lists every move of the guided warm-up, with its time and cue', () => {
     const lines = flowDetails(item('warmup'), ctx);
     const session = warmupSession('total');
-    expect(lines).toHaveLength(session.steps.length + 1);
+    expect(lines).toHaveLength(session.steps.length + 2); // purpose + moves + the energy-patch line
     const firstMove = session.steps.find((s) => s.type === 'move')!;
     if (firstMove.type === 'move') expect(lines.some((l) => l.startsWith(firstMove.title))).toBe(true);
   });
@@ -48,6 +48,15 @@ describe('details under each step', () => {
   it('says how to train Dig Deeper, lighter in the taper', () => {
     expect(flowDetails(item('dd'), ctx).join(' ')).toContain('ramp-up');
     expect(flowDetails(item('dd'), { ...ctx, taper: true }).join(' ')).toContain('20% lighter');
+  });
+
+  it('puts the stack where it is used: patch before the warm-up, creatine and dextrose with the shake', () => {
+    expect(flowDetails(item('warmup'), ctx).at(-1)).toContain('Energy patch');
+    const shake = flowDetails(item('pelvic'), ctx).join(' ');
+    expect(shake).toContain('Creatine: one scoop (5 g)');
+    expect(shake).toContain('Dextrose: 20–30 g');
+    expect(shake).toContain('yohimbine');
+    expect(flowDetails(item('cooldown-am'), ctx).join(' ')).not.toContain('Energy patch');
   });
 
   it('formats times', () => {

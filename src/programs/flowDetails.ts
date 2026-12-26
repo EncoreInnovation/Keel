@@ -60,6 +60,17 @@ function segmentLines(session: FinisherSession): string[] {
   return session.segments.map((seg) => `${seg.label} · ${clock(seg.seconds)}${seg.level !== undefined ? ` · level ${seg.level}` : ''} — ${seg.cue}`);
 }
 
+/** His stack (Dec 26): creatine, dextrose, Kind energy and Mojo patches. */
+export const STACK_SHAKE = [
+  'Shake first: protein within an hour of training.',
+  'Creatine: one scoop (5 g) every day, rest days too. It adds 1–3 lb of water in the first 2–3 weeks — water in the muscle, not fat. Judge by the waist.',
+  'Dextrose: 20–30 g in this shake on Dig Deeper and MAX:30 days only, never between meals. 80–120 kcal — log it, it counts in carbs.',
+  'Mojo patch: check the label for yohimbine. If it’s in there, don’t wear it with the energy patch or before stairs or MAX:30 — it pushes heart rate and blood pressure up.',
+];
+
+export const STACK_PATCH =
+  'Energy patch: on 30–60 min before training, no coffee or pre-workout on top. Off 8 hours before sleep — on Kings nights, no new patch after about 6 pm. Off before the sauna.';
+
 const STAIR_FORM = [
   'Hands light on the rails — hanging on or leaning cuts the burn by a lot.',
   'Whole foot on each step, tall chest, eyes forward.',
@@ -85,7 +96,8 @@ export function flowDetails(item: FlowItem, ctx: DetailContext): string[] {
     const session =
       a.pillar === 'warmup' ? warmupSession(a.focus ?? 'total') : a.pillar === 'cooldown' ? cooldownSession(a.focus ?? 'total') : PILLAR_SESSIONS[a.pillar];
     const lines = sessionLines(session);
-    if (item.id === 'pelvic') lines.unshift('Shake first: protein plus 5 g creatine, within an hour of training.');
+    if (item.id === 'pelvic') lines.unshift(...STACK_SHAKE);
+    if (a.pillar === 'warmup') lines.push(STACK_PATCH);
     return lines;
   }
 

@@ -146,6 +146,8 @@ const OLD_APARTMENT_KETTLEBELLS = [25, 35, 45];
 
 /** The Miami trip goal: about 1% of bodyweight a week from the Dec 14 weigh-in. */
 export const TRIP_GOAL = { date: new Date(2027, 0, 21, 23, 59, 59, 999).getTime(), weight: 278, bodyFatPct: 21 };
+/** The push goal he chose on Dec 26: 270 lb and 20% by the trip — aggressive on purpose. */
+export const PUSH_GOAL = { date: TRIP_GOAL.date, weight: 270, bodyFatPct: 20 };
 /** After the cruise: 15% body fat while keeping the Dec 14 lean mass (226.8 lb ÷ 0.85). */
 export const LEAN_GOAL = { weight: 267, bodyFatPct: 15 };
 
@@ -155,7 +157,7 @@ function goalsUntouched(p: UserProfile): boolean {
 }
 
 /** Bumped whenever `upgradeGyms` learns a new one-time change. */
-export const INVENTORY_REV = 5;
+export const INVENTORY_REV = 6;
 
 /**
  * Bring a saved profile up to date with what's been learned since it was set
@@ -223,6 +225,14 @@ export function upgradeGyms(profile: UserProfile): UserProfile {
     next = { ...next, activeGymId: PF_GLENWOOD_GYM.id };
     changed = true;
   } else if (rev < 5) {
+    changed = true;
+  }
+
+  if (rev < 6) {
+    // Dec 26: "go for 270". Only the trip goal the app itself set moves.
+    if (next.goalWeight === TRIP_GOAL.weight && next.goalBodyFatPct === TRIP_GOAL.bodyFatPct && next.goalDate === TRIP_GOAL.date) {
+      next = { ...next, goalWeight: PUSH_GOAL.weight, goalBodyFatPct: PUSH_GOAL.bodyFatPct };
+    }
     changed = true;
   }
 

@@ -87,7 +87,9 @@ describe('each day in order', () => {
   it('tapers: no MAX:30, steady stairs, lighter Dig Deeper', () => {
     const mon = dailyFlow({ ...base, date: '2027-01-18', ddWorkoutId: 'sd1' });
     expect(ids(mon, 'pm')).toEqual(['control-pm', 'hipflow-pm']);
-    expect(mon.note).toContain('Trip-ready');
+    expect(mon.note).toContain('Look-sharp week');
+    expect(dailyFlow({ ...base, date: '2027-01-20', ddWorkoutId: 'sd2' }).note).toContain('50 g of carbs');
+    expect(dailyFlow({ ...base, date: '2027-01-21' }).note).toContain('10-minute pump');
     expect(ids(mon, 'am')).toContain('stairs-steady');
     expect(mon.am.find((i) => i.id === 'dd')!.detail).toContain('20% lighter');
   });

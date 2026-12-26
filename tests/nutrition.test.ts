@@ -47,8 +47,9 @@ describe('physique styles and targets', () => {
     expect(t.kcal).toBe(kcalOf({ protein: 240, carbs: 170, fat: 70 }));
   });
 
-  it('seeds the cruise-plan meals at 220 g of protein', () => {
+  it('seeds the cruise-plan meals at 220 g of protein, plus a post-workout dextrose', () => {
     expect(DEFAULT_MEALS.reduce((t, m) => t + m.protein, 0)).toBe(220);
+    expect(DEFAULT_MEALS.find((m) => m.id === 'meal-dextrose')).toMatchObject({ carbs: 25, kcal: 100 });
   });
 });
 

@@ -67,7 +67,7 @@ export function GoalsPanel({ progress, goals, now }: GoalsPanelProps) {
 
   const weightExtra: string[] = [];
   const w = progress.weight;
-  if (w?.tooFast) weightExtra.push('Faster than 1% a week. Fine while your lifts hold — if they start dropping, eat a little more.');
+  if (w?.tooFast) weightExtra.push('Aggressive pace — fine while your lifts hold and your waist keeps dropping. If the lifts start dropping, eat a little more.');
   if (w?.projection) {
     const when = day(w.projection.at);
     const beforeBirthday = w.projection.at <= birthday ? ' — still before your birthday' : '';

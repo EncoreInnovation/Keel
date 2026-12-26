@@ -25,6 +25,8 @@ describe('check-in cadence', () => {
     expect(physiqueDue([], NOW)).toBe(true);
     expect(physiqueDue([{ id: 'p', at: NOW - 10 * DAY, views: ['front'] }], NOW)).toBe(false);
     expect(physiqueDue([{ id: 'p', at: NOW - 30 * DAY, views: ['front'] }], NOW)).toBe(true);
+    // Every two weeks during the push.
+    expect(physiqueDue([{ id: 'p', at: NOW - 15 * DAY, views: ['front'] }], NOW, 14)).toBe(true);
   });
 });
 
