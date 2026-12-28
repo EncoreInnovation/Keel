@@ -26,6 +26,7 @@ const AEROBIC: ReadonlySet<ConditioningKind> = new Set<ConditioningKind>([
   'insanity',
   'stairs',
   'rope',
+  'rower',
   'other',
 ]);
 

@@ -114,6 +114,7 @@ const FC_STANDARD: Omit<Gym, 'id' | 'name'> = {
     'wall',
     'chair',
     'stairClimber',
+    'rower',
   ],
 };
 
@@ -136,7 +137,7 @@ export const PF_GLENWOOD_GYM: Gym = {
   dumbbells: Array.from({ length: 15 }, (_, i) => (i + 1) * 5), // 5–75
   dumbbellsPaired: true,
   kettlebells: [],
-  equipment: ['bodyweight', 'dumbbell', 'bench', 'cable', 'smithMachine', 'machine', 'legPress', 'pullupBar', 'mat', 'wall', 'chair', 'stairClimber'],
+  equipment: ['bodyweight', 'dumbbell', 'bench', 'cable', 'smithMachine', 'machine', 'legPress', 'pullupBar', 'mat', 'wall', 'chair', 'stairClimber', 'rower'],
 };
 
 export const DEFAULT_GYMS: Gym[] = [HOME_GYM, APARTMENT_GYM, PF_GLENWOOD_GYM, FC_NORTH_HILLS_GYM, FC_RTP_GYM];
@@ -157,7 +158,7 @@ function goalsUntouched(p: UserProfile): boolean {
 }
 
 /** Bumped whenever `upgradeGyms` learns a new one-time change. */
-export const INVENTORY_REV = 6;
+export const INVENTORY_REV = 7;
 
 /**
  * Bring a saved profile up to date with what's been learned since it was set
@@ -233,6 +234,12 @@ export function upgradeGyms(profile: UserProfile): UserProfile {
     if (next.goalWeight === TRIP_GOAL.weight && next.goalBodyFatPct === TRIP_GOAL.bodyFatPct && next.goalDate === TRIP_GOAL.date) {
       next = { ...next, goalWeight: PUSH_GOAL.weight, goalBodyFatPct: PUSH_GOAL.bodyFatPct };
     }
+    changed = true;
+  }
+
+  if (rev < 7) {
+    // Dec 28: the rowing program. PF Glenwood and the FC clubs have rowers (remove in Settings if one doesn't).
+    gyms = gyms.map((g) => (g.id === PF_GLENWOOD_GYM.id || g.id.startsWith('fc-')) && !g.equipment.includes('rower') ? { ...g, equipment: [...g.equipment, 'rower'] } : g);
     changed = true;
   }
 

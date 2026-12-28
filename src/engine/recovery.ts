@@ -179,6 +179,8 @@ export function applySet(
 const CONDITIONING_PROFILE: Record<ConditioningLog['kind'], Partial<MuscleMap>> = {
   run: { quads: 0.8, hamstrings: 0.6, calves: 1.0, glutes: 0.4, lowerBack: 0.15 },
   walk: { quads: 0.2, calves: 0.3, glutes: 0.15, hamstrings: 0.1 },
+  // About 60% legs, the rest back and arms; seated, so no calf or impact load.
+  rower: { quads: 0.5, glutes: 0.45, upperBack: 0.45, lats: 0.4, hamstrings: 0.35, biceps: 0.2, lowerBack: 0.2, abs: 0.2, forearms: 0.2 },
   bike: { quads: 0.7, glutes: 0.35, calves: 0.2, hamstrings: 0.2 },
   // No ground contact: leg work close to a bike's, spread a little wider.
   elliptical: { quads: 0.45, glutes: 0.3, hamstrings: 0.15, calves: 0.15, shoulders: 0.05 },

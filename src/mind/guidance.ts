@@ -14,6 +14,12 @@ export interface Tip {
 
 export const COACHING_TIPS: Tip[] = [
   {
+    id: 'c-rowing',
+    title: 'Rowing vs stairs',
+    body: 'Both burn fat; at your weight the stairs burn a little more a minute, rowing a little less but works the back, arms and core too. They take turns after Dig Deeper: upper-body days climb (back and arms are spent), lower-body days row (legs are spent, and rowing spreads the work with no stepping). Swap any day — row when your calves or feet are beat after a shift, climb when your lower back is tired. On the rower, damper 3–5: legs, body, arms; then arms, body, legs.',
+    source: 'Ainsworth et al., Compendium of Physical Activities, Med Sci Sports Exerc 2011; Concept2 technique guide',
+  },
+  {
     id: 'c-shirtless',
     title: 'Shirtless confidence',
     body: 'What changes the look most in a month: a smaller waist, fuller shoulders and upper back, less bloat, and standing tall. So measure the waist weekly, keep the lifts climbing, keep water and sodium steady, and sleep. The stack: creatine is the best-proven supplement there is (and adds 1–3 lb of water — not fat); dextrose belongs only in the post-workout shake; caffeine patches give a modest lift in energy and calories burned, with an unknown dose through the skin, so don’t stack them with coffee or pre-workout; herbal “vitality” patches have weak evidence — check for yohimbine. None of them replace the calorie target and 225 g of protein.',

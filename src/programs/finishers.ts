@@ -18,13 +18,15 @@
 
 import type { ConditioningLog, FinisherRating } from '../engine/types';
 
-export type FinisherKind = 'stairs' | 'rope' | 'sauna';
+export type FinisherKind = 'stairs' | 'rope' | 'rower' | 'sauna';
 
 export interface Segment {
   label: string;
   seconds: number;
   /** Stair-climber level for this segment. */
   level?: number;
+  /** Rowing stroke rate, strokes a minute. */
+  rate?: number;
   /** What to do, in a few words. */
   cue: string;
   /** Rest segments render dimmer and don't count as work. */
@@ -43,6 +45,7 @@ export interface FinisherSession {
 
 export const STAIR_SESSIONS = 24;
 export const ROPE_SESSIONS = 20;
+export const ROWER_SESSIONS = 16;
 export const DEFAULT_STAIR_BASE = 5;
 const MIN = 60;
 
@@ -164,6 +167,78 @@ export function stairSteady(minutes: number, base = DEFAULT_STAIR_BASE): Finishe
 }
 
 /* ------------------------------------------------------------------ *
+ * Rowing machine
+ *
+ * Damper 3–5 throughout: a higher damper only makes each stroke heavier
+ * (hard on the lower back), not the workout better. Sessions 1–4 teach the
+ * stroke with the pick drill — arms, then arms and body, then half slide,
+ * then the full stroke — and a pause drill, before any steady rowing.
+ * ------------------------------------------------------------------ */
+
+export const ROWER_CUES = [
+  'Damper 3–5. Strap across the widest part of your foot. Monitor on pace per 500 m.',
+  'Drive: legs, then lean back to about 1 o’clock, then pull to the bottom of the ribs.',
+  'Return: arms out, lean forward to about 11 o’clock, then let the knees come up.',
+  'Drive 1 count, return 2 counts. Loose hook grip — fingers, not a fist.',
+  'Stop for any sharp or pinching pain in the lower back. Burning legs are normal.',
+];
+
+export function rowerSession(n: number): FinisherSession {
+  const number = Math.min(Math.max(1, Math.round(n)), ROWER_SESSIONS);
+  const segs: Segment[] = [];
+  let summary: string;
+  const warm = (min: number): Segment => ({ label: 'Warm-up', seconds: min * MIN, rate: 18, cue: 'Easy, long strokes — legs, body, arms' });
+  const cool: Segment = { label: 'Cool-down', seconds: 2 * MIN, rate: 18, cue: 'Light pressure, breathing down', rest: true };
+
+  if (number <= 4) {
+    const steady = [10, 11, 12, 14][number - 1]!;
+    segs.push(warm(3));
+    segs.push({ label: 'Drill: arms only', seconds: MIN, rate: 20, cue: 'Legs straight, body still at 1 o’clock — just pull the handle in and out' });
+    segs.push({ label: 'Drill: arms and body', seconds: MIN, rate: 20, cue: 'Legs straight — swing from 11 to 1 o’clock, then arms' });
+    segs.push({ label: 'Drill: half slide', seconds: MIN, rate: 20, cue: 'Knees bend halfway — legs, body, arms; back: arms, body, legs' });
+    segs.push({ label: 'Drill: full stroke', seconds: 2 * MIN, rate: 20, cue: 'Full slide, shins vertical at the front, no further' });
+    segs.push({ label: 'Drill: pause', seconds: 2 * MIN, rate: 18, cue: 'Pause one second with the arms out, body forward — then slide up' });
+    segs.push({ label: 'Steady', seconds: steady * MIN, rate: 20, cue: 'Fat-burn pace — smooth, you can talk in short sentences' });
+    segs.push(cool);
+    summary = `Learn the stroke: drills, then ${steady} min steady at 20 strokes a minute`;
+  } else if (number <= 10) {
+    const total = 20 + (number - 5) * 2; // 20 → 30
+    const steady = total - 5;
+    const rate = number <= 7 ? 20 : 22;
+    segs.push(warm(3));
+    segs.push({ label: 'Steady', seconds: steady * MIN, rate, cue: 'Fat-burn pace — long, strong drive; slow return' });
+    segs.push(cool);
+    summary = `${steady} min steady at ${rate} strokes a minute`;
+  } else if (number <= 13) {
+    segs.push(warm(4));
+    for (let r = 1; r <= 8; r += 1) {
+      segs.push({ label: `Strong ${r}/8`, seconds: MIN, rate: 26, cue: 'Strong — push hard with the legs, about 8/10' });
+      segs.push({ label: 'Easy', seconds: MIN, rate: 20, cue: 'Keep moving, light pressure', rest: true });
+    }
+    segs.push({ ...cool, seconds: 3 * MIN });
+    summary = '8 × (1 min strong at 26 / 1 min easy)';
+  } else {
+    segs.push(warm(4));
+    for (let r = 1; r <= 4; r += 1) {
+      segs.push({ label: `Strong ${r}/4`, seconds: 4 * MIN, rate: 24, cue: 'Strong and steady — 7–8/10, same pace every stroke' });
+      segs.push({ label: 'Easy', seconds: 2 * MIN, rate: 18, cue: 'Recover, keep the handle moving', rest: true });
+    }
+    segs.push({ ...cool, seconds: 3 * MIN });
+    summary = '4 × (4 min strong at 24 / 2 min easy)';
+  }
+  return { kind: 'rower', number, total: ROWER_SESSIONS, title: `Rowing ${number}/${ROWER_SESSIONS}`, summary, segments: segs };
+}
+
+/** Rough calories for a rowing session: about 5 METs for drills, 7 steady, 8.5 strong. */
+export function rowerCalories(session: FinisherSession, bodyweightLb: number): number {
+  const kcal = session.segments.reduce((t, seg) => {
+    const mets = seg.label.startsWith('Strong') ? 8.5 : seg.label === 'Warm-up' || seg.label === 'Cool-down' || seg.label.startsWith('Drill') ? 5 : 7;
+    return t + kcalPerMinute(mets, bodyweightLb) * (seg.seconds / 60);
+  }, 0);
+  return Math.round(kcal / 10) * 10;
+}
+
+/* ------------------------------------------------------------------ *
  * Jump rope
  *
  * At this bodyweight the limiter is the calves and Achilles, not the lungs,
@@ -243,15 +318,15 @@ export function saunaSession(visits: number, secondRound = false): FinisherSessi
  * Progression
  * ------------------------------------------------------------------ */
 
-const KIND_FOR: Record<'stairs' | 'rope', ConditioningLog['kind']> = { stairs: 'stairs', rope: 'rope' };
+const KIND_FOR: Record<'stairs' | 'rope' | 'rower', ConditioningLog['kind']> = { stairs: 'stairs', rope: 'rope', rower: 'rower' };
 
 /**
  * The next session to do: one past the last session that went "right" or
  * "easy", or the same one again if it was "hard". Logs without a session
  * number (a hand-logged stair session) don't move the program.
  */
-export function nextSessionNumber(logs: ConditioningLog[], program: 'stairs' | 'rope'): number {
-  const total = program === 'stairs' ? STAIR_SESSIONS : ROPE_SESSIONS;
+export function nextSessionNumber(logs: ConditioningLog[], program: 'stairs' | 'rope' | 'rower'): number {
+  const total = program === 'stairs' ? STAIR_SESSIONS : program === 'rower' ? ROWER_SESSIONS : ROPE_SESSIONS;
   const last = logs
     .filter((l) => l.kind === KIND_FOR[program] && l.finisherSession !== undefined)
     .sort((a, b) => a.startedAt - b.startedAt)

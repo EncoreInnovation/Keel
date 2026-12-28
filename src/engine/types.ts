@@ -120,6 +120,8 @@ export const EQUIPMENT = [
   'sled',
   /** Stepmill / StairMaster — for the stair-climber finisher, not catalog lifts. */
   'stairClimber',
+  /** Rowing machine — for the rowing program, not catalog lifts. */
+  'rower',
 ] as const;
 
 export type Equipment = (typeof EQUIPMENT)[number];
@@ -364,6 +366,7 @@ export type ConditioningKind =
   | 'dig-deeper'
   | 'stairs'
   | 'rope'
+  | 'rower'
   | 'sauna'
   | 'other';
 

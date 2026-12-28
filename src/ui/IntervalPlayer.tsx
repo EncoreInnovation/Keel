@@ -139,6 +139,7 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
               <span>{s.label}</span>
               <span data-numeric>
                 {s.level !== undefined && `Level ${s.level} · `}
+                {s.rate !== undefined && `${s.rate}/min · `}
                 {clock(s.seconds)}
               </span>
             </li>
@@ -215,6 +216,11 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
           Level {seg.level}
         </div>
       )}
+      {seg.rate !== undefined && (
+        <div className="interval__level" data-numeric>
+          Rate {seg.rate} / min
+        </div>
+      )}
       <div className="interval__clock" data-numeric aria-live="off">
         {clock(Math.ceil(left))}
       </div>
@@ -223,7 +229,7 @@ export function IntervalPlayer({ session, notes = [], askBaseLevel, onFinish, on
         <i style={{ width: `${Math.min(100, (elapsedSec / total) * 100)}%` }} />
       </div>
       <p className="interval__next">
-        {next ? `Next: ${next.label}${next.level !== undefined ? ` · level ${next.level}` : ''} · ${clock(next.seconds)}` : 'Last one'}
+        {next ? `Next: ${next.label}${next.level !== undefined ? ` · level ${next.level}` : ''}${next.rate !== undefined ? ` · rate ${next.rate}` : ''} · ${clock(next.seconds)}` : 'Last one'}
         {' · '}
         {clock(Math.max(0, total - elapsedSec))} left
       </p>

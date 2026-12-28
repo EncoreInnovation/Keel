@@ -17,6 +17,8 @@ import {
   ROPE_CUES,
   fatBurnZone,
   ropeSession,
+  rowerCalories,
+  rowerSession,
   saunaSession,
   stairCalories,
   stairSession,
@@ -33,6 +35,7 @@ export interface DetailContext {
   stairBase?: number;
   stairNumber: number;
   ropeNumber: number;
+  rowerNumber?: number;
   saunaVisits: number;
   /** Taper week: Dig Deeper about 20% lighter. */
   taper?: boolean;
@@ -57,7 +60,10 @@ function sessionLines(session: PillarSession): string[] {
 }
 
 function segmentLines(session: FinisherSession): string[] {
-  return session.segments.map((seg) => `${seg.label} · ${clock(seg.seconds)}${seg.level !== undefined ? ` · level ${seg.level}` : ''} — ${seg.cue}`);
+  return session.segments.map(
+    (seg) =>
+      `${seg.label} · ${clock(seg.seconds)}${seg.level !== undefined ? ` · level ${seg.level}` : ''}${seg.rate !== undefined ? ` · ${seg.rate} strokes/min` : ''} — ${seg.cue}`,
+  );
 }
 
 /** His stack (Dec 26): creatine, dextrose, Kind energy and Mojo patches. */
@@ -70,6 +76,20 @@ export const STACK_SHAKE = [
 
 export const STACK_PATCH =
   'Energy patch: on 30–60 min before training, no coffee or pre-workout on top. Off 8 hours before sleep — on Kings nights, no new patch after about 6 pm. Off before the sauna.';
+
+/** How to row — setup, the stroke, the usual faults and their fixes, the back, and recovery after. */
+export const ROWING_LESSON = [
+  'Setup: strap across the widest part of the foot. Damper 3–5 — 10 is heavier, not better, and hard on the back. Monitor on pace per 500 m; learning pace is about 2:40–3:00.',
+  'Drive: legs push first, then the body swings back from about 11 to 1 o’clock (hinge at the hips, back flat), then the arms pull to the bottom of the ribs.',
+  'Return: arms out, body forward to 11 o’clock, then the knees bend and you slide up. Drive 1 count, return 2.',
+  'Fault — hips shoot back before the handle moves: push with the legs but keep the back angle until the legs are nearly flat.',
+  'Fault — arms bend early: arms stay long until the legs are down.',
+  'Fault — knees up before the hands pass them: hands out first, then the knees.',
+  'Fault — reaching past vertical shins: shorter at the front. Let the knees go a little wider to make room for the belly.',
+  'Back: brace and hinge from the hips, never yank with the low back. Stop for a sharp or pinching pain; burning legs are normal.',
+  'Grip: loose hook with the fingers, wrists flat. Tape any hot spots before they blister.',
+  'After: child’s pose 1 min, cat-cow ×8, kneeling hip-flexor stretch 45 s a side, doorway lat stretch 30 s a side.',
+];
 
 const STAIR_FORM = [
   'Hands light on the rails — hanging on or leaning cuts the burn by a lot.',
@@ -107,6 +127,16 @@ export function flowDetails(item: FlowItem, ctx: DetailContext): string[] {
       return stairLines(session, ctx);
     }
     if (a.finisher === 'rope') return [...segmentLines(ropeSession(ctx.ropeNumber)), ...ROPE_CUES];
+    if (a.finisher === 'rower') {
+      const session = rowerSession(ctx.rowerNumber ?? 1);
+      const zone = fatBurnZone(ctx.age ?? DEFAULT_AGE);
+      return [
+        ...segmentLines(session),
+        `Fat-burn zone: ${zone.low}–${zone.high} bpm — steady rowing should feel like talking in short sentences.`,
+        ...(ctx.bodyweightLb ? [`About ${rowerCalories(session, ctx.bodyweightLb)} kcal at ${Math.round(ctx.bodyweightLb)} lb — a rough estimate.`] : []),
+        ...ROWING_LESSON,
+      ];
+    }
     return [
       ...segmentLines(saunaSession(ctx.saunaVisits)),
       'Drink 16–24 oz of water after — more if you sweated through the workout.',
@@ -124,6 +154,7 @@ export function flowDetails(item: FlowItem, ctx: DetailContext): string[] {
       ...(ctx.taper ? ['Taper week: about 20% lighter than last time, same reps. Leave the gym feeling better than you walked in.'] : []),
       'Log the top weight for each move afterwards — that is how a new best gets spotted.',
       'Short on time? The matching No Excuses workout (under 25 min) counts.',
+      'Today’s cardio is picked to match the lift: upper-body days climb, lower-body days row.',
     ];
   }
 

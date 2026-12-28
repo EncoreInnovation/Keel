@@ -70,7 +70,7 @@ export type FlowAction =
   | { kind: 'pillar'; pillar: 'warmup' | 'cooldown' | 'pelvic' | 'hipflow' | 'unlock' | 'control' | 'shiftprep' | 'unwind'; focus?: TrainingFocus }
   | { kind: 'dd' }
   | { kind: 'max30' }
-  | { kind: 'finisher'; finisher: 'stairs' | 'rope' | 'sauna'; steadyMinutes?: number }
+  | { kind: 'finisher'; finisher: 'stairs' | 'rope' | 'rower' | 'sauna'; steadyMinutes?: number }
   | { kind: 'manual' };
 
 export interface FlowItem {
@@ -79,6 +79,8 @@ export interface FlowItem {
   detail: string;
   minutes: number;
   action: FlowAction;
+  /** The other machine, one tap away ("Row instead", "Stairs instead"). */
+  swap?: { label: string; action: FlowAction };
 }
 
 export interface FlowInput {
@@ -92,6 +94,10 @@ export interface FlowInput {
   stairSummary: string;
   /** Length of today's stair session, warm-up and cool-down included. */
   stairMinutes?: number;
+  hasRower?: boolean;
+  rowerNumber?: number;
+  rowerSummary?: string;
+  rowerMinutes?: number;
   ropeNumber: number;
   ropeSummary: string;
   saunaMinutes: number;
@@ -123,7 +129,22 @@ export function dailyFlow(input: FlowInput): DailyFlow {
   const am: FlowItem[] = [];
   const pm: FlowItem[] = [];
 
-  const finisher = (minutes?: number): FlowItem => {
+  const ROW: FlowAction = { kind: 'finisher', finisher: 'rower' };
+  const STAIRS: FlowAction = { kind: 'finisher', finisher: 'stairs' };
+  const rowing = (id: string, why: string): FlowItem => ({
+    id,
+    title: `Rowing ${input.rowerNumber ?? 1}/16 · fat burn`,
+    detail: `${input.rowerSummary ?? 'Learn the stroke'}. ${why}`,
+    minutes: input.rowerMinutes ?? 25,
+    action: ROW,
+    swap: input.hasStairs ? { label: 'Stairs instead', action: STAIRS } : undefined,
+  });
+
+  const finisher = (minutes?: number, focus?: TrainingFocus): FlowItem => {
+    // Coordinated with the lift: legs are spent after a lower-body day, so row; otherwise climb.
+    if (input.hasRower && !taper && !minutes && focus === 'lower') {
+      return rowing('rower', 'Lower-body day: rowing spreads the work to your back and arms, no stepping.');
+    }
     if (input.hasStairs && (taper || minutes)) {
       const m = minutes ?? 15;
       return {
@@ -140,7 +161,8 @@ export function dailyFlow(input: FlowInput): DailyFlow {
         title: `Stair climber ${input.stairNumber}/24 · fat burn`,
         detail: `${input.stairSummary}. After the lifting, so the lifting gets your best.`,
         minutes: input.stairMinutes ?? 15,
-        action: { kind: 'finisher', finisher: 'stairs' },
+        action: STAIRS,
+        swap: input.hasRower ? { label: 'Row instead', action: ROW } : undefined,
       };
     }
     return {
@@ -205,7 +227,7 @@ export function dailyFlow(input: FlowInput): DailyFlow {
       });
     }
     // Thursday trades the finisher for a longer stretch (the beach add-on already ran long).
-    if (dow !== 4) am.push(finisher());
+    if (dow !== 4) am.push(finisher(undefined, focus));
     close(focus, am);
   } else if (dow === 6) {
     // Saturday: MAX:30, or the incline walk if it's a taper day or no workouts are left.
@@ -263,7 +285,10 @@ export function dailyFlow(input: FlowInput): DailyFlow {
         close('cardio', pm, false);
       }
     } else if (dow === 2) {
-      if (input.hasStairs) {
+      // The night uses whichever machine the morning didn't.
+      if (input.hasRower && !am.some((i) => i.id === 'rower')) {
+        pm.push(rowing('row-pm', 'Tuesday night: the machine the morning didn’t use.'));
+      } else if (input.hasStairs) {
         pm.push({
           id: 'stairs-pm',
           title: 'Stair climber — 30 min fat burn',

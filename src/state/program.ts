@@ -15,6 +15,7 @@ import { MAX30_ID_PREFIX, MAX30_START, MAX30_WORKOUTS, max30Id, nextMax30, type 
 import {
   nextSessionNumber,
   ropeSession,
+  rowerSession,
   saunaSession,
   saunaVisits,
   stairSession,
@@ -94,7 +95,7 @@ export async function logWorkout(input: WorkoutLogInput, now: number): Promise<D
   return entry;
 }
 
-const IMPACT: Record<FinisherKind, ConditioningLog['impact']> = { stairs: 'low', rope: 'moderate', sauna: 'none' };
+const IMPACT: Record<FinisherKind, ConditioningLog['impact']> = { stairs: 'low', rope: 'moderate', rower: 'none', sauna: 'none' };
 const EFFORT = { easy: 5, right: 7, hard: 9 } as const;
 
 export async function logFinisher(kind: FinisherKind, sessionNumber: number, result: FinisherResult, now: number): Promise<void> {
@@ -174,6 +175,7 @@ export interface TodayFlow {
   max30?: Max30Workout;
   stairNumber: number;
   ropeNumber: number;
+  rowerNumber: number;
   saunaVisits: number;
   /** "Details ▾" lines for each step, by item id. */
   details: Record<string, string[]>;
@@ -195,6 +197,7 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
     : nextMax30(conditioning, parseYmd(MAX30_START).getTime());
   const stairNumber = nextSessionNumber(conditioning, 'stairs');
   const ropeNumber = nextSessionNumber(conditioning, 'rope');
+  const rowerNumber = nextSessionNumber(conditioning, 'rower');
   const visits = saunaVisits(conditioning);
   const base = profile.stairBaseLevel;
 
@@ -207,6 +210,10 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
     stairNumber,
     stairSummary: stairSession(stairNumber, base).summary,
     stairMinutes: Math.round(totalSeconds(stairSession(stairNumber, base)) / 60),
+    hasRower: gym.equipment.includes('rower'),
+    rowerNumber,
+    rowerSummary: rowerSession(rowerNumber).summary,
+    rowerMinutes: Math.round(totalSeconds(rowerSession(rowerNumber)) / 60),
     ropeNumber,
     ropeSummary: ropeSession(ropeNumber).summary,
     saunaMinutes: Math.round(totalSeconds(saunaSession(visits)) / 60),
@@ -224,11 +231,15 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   const mark = (id: string, ok: boolean) => ok && done.add(id);
   mark('warmup', pillarCount('warmup') > 0);
   mark('dd', state.plan.loggedToday.some((l) => l.type === 'completed' || l.type === 'substitute'));
-  const stairsToday = condToday.filter((c) => c.kind === 'stairs').length;
-  mark('stairs', stairsToday > 0);
-  mark('stairs-steady', stairsToday > 0);
-  // Tuesday night's climb counts once the morning's is logged too (or it's the only stair session on a day without one).
-  mark('stairs-pm', stairsToday > (flow.am.some((i) => i.id.startsWith('stairs')) ? 1 : 0));
+  // Stairs and rowing stand in for each other ("Row instead"), so they count together.
+  const machineToday = condToday.filter((c) => c.kind === 'stairs' || c.kind === 'rower').length;
+  const amMachine = flow.am.some((i) => i.id.startsWith('stairs') || i.id === 'rower');
+  mark('stairs', machineToday > 0);
+  mark('stairs-steady', machineToday > 0);
+  mark('rower', machineToday > 0);
+  // The night's session counts once the morning's is logged too.
+  mark('stairs-pm', machineToday > (amMachine ? 1 : 0));
+  mark('row-pm', machineToday > (amMachine ? 1 : 0));
   mark('rope', has('rope'));
   mark('cooldown-am', pillarCount('cooldown') > 0);
   mark('cooldown-pm', pillarCount('cooldown') > 1);
@@ -242,10 +253,10 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   mark('shiftprep', pillarCount('shiftprep') > 0);
   mark('unwind', pillarCount('unwind') > 0);
 
-  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper', addOn: styleDef(profile.physiqueStyle).addOn };
+  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, rowerNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper', addOn: styleDef(profile.physiqueStyle).addOn };
   const details = Object.fromEntries([...flow.am, ...flow.pm].map((item) => [item.id, flowDetails(item, ctx)]));
 
-  return { flow, done, max30, stairNumber, ropeNumber, saunaVisits: visits, details, bodyweightLb };
+  return { flow, done, max30, stairNumber, ropeNumber, rowerNumber, saunaVisits: visits, details, bodyweightLb };
 }
 
 /** Saves a MAX:30 workout: its Max Out time, and the fatigue of a plyometric session. */

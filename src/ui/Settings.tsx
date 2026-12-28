@@ -49,6 +49,7 @@ const EQUIPMENT_LABEL: Record<Equipment, string> = {
   plyoBox: 'Plyo boxes',
   sled: 'Sled',
   stairClimber: 'Stair climber',
+  rower: 'Rowing machine',
 };
 
 const JOINT_LABEL: Record<Joint, string> = {

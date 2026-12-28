@@ -63,14 +63,15 @@ export function spokenDuration(seconds: number): string {
 }
 
 /** What to say at the start of a timer segment. */
-export function spokenSegment(seg: { label: string; seconds: number; level?: number }): string {
-  const name = seg.label.replace(/\s*\d+\/\d+$/, '');
-  return [name, seg.level !== undefined ? `Level ${seg.level}` : '', spokenDuration(seg.seconds)].filter(Boolean).join('. ') + '.';
+export function spokenSegment(seg: { label: string; seconds: number; level?: number; rate?: number }): string {
+  const base = seg.label.replace(/\s*\d+\/\d+$/, '');
+  const name = base.startsWith('Drill: ') ? `${base[7]!.toUpperCase()}${base.slice(8)} drill` : base;
+  return [name, seg.level !== undefined ? `Level ${seg.level}` : '', seg.rate !== undefined ? `Rate ${seg.rate}` : '', spokenDuration(seg.seconds)].filter(Boolean).join('. ') + '.';
 }
 
 /** The 10-second warning, naming what comes next. */
-export function spokenWarning(next?: { label: string; level?: number }): string {
+export function spokenWarning(next?: { label: string; level?: number; rate?: number }): string {
   if (!next) return 'Ten seconds left.';
-  const name = next.label.replace(/\s*\d+\/\d+$/, '');
-  return `Ten seconds. Then ${name.toLowerCase()}${next.level !== undefined ? `, level ${next.level}` : ''}.`;
+  const name = next.label.replace(/\s*\d+\/\d+$/, '').replace(/^Drill: /, '');
+  return `Ten seconds. Then ${name.toLowerCase()}${next.level !== undefined ? `, level ${next.level}` : ''}${next.rate !== undefined ? `, rate ${next.rate}` : ''}.`;
 }

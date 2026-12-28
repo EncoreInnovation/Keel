@@ -7,8 +7,8 @@
  * stair segment and level, the fat-burn zone, the rough calories.
  */
 
-import type { FlowItem } from '../programs/push';
-import type { TodayFlow } from '../state/program';
+import type { FlowItem } from "../programs/push";
+import type { TodayFlow } from "../state/program";
 
 export interface DailyFlowProps {
   today: TodayFlow;
@@ -16,7 +16,19 @@ export interface DailyFlowProps {
   onTick: (item: FlowItem, done: boolean) => void;
 }
 
-function Section({ title, items, done, details, onRun, onTick }: { title: string; items: FlowItem[]; done: Set<string>; details: Record<string, string[]> } & Omit<DailyFlowProps, 'today'>) {
+function Section({
+  title,
+  items,
+  done,
+  details,
+  onRun,
+  onTick,
+}: {
+  title: string;
+  items: FlowItem[];
+  done: Set<string>;
+  details: Record<string, string[]>;
+} & Omit<DailyFlowProps, "today">) {
   if (!items.length) return null;
   const minutes = items.reduce((t, i) => t + i.minutes, 0);
   const next = items.find((i) => !done.has(i.id));
@@ -31,19 +43,27 @@ function Section({ title, items, done, details, onRun, onTick }: { title: string
       <ol className="flow__list">
         {items.map((item, n) => {
           const isDone = done.has(item.id);
-          const manual = item.action.kind === 'manual';
+          const manual = item.action.kind === "manual";
           return (
-            <li key={item.id} className={`flow__item${isDone ? ' flow__item--done' : ''}${item === next ? ' flow__item--next' : ''}`}>
+            <li
+              key={item.id}
+              className={`flow__item${isDone ? " flow__item--done" : ""}${item === next ? " flow__item--next" : ""}`}
+            >
               <button
                 className="flow__check"
-                aria-label={isDone ? `${item.title}: done` : `Mark ${item.title} done`}
+                aria-label={
+                  isDone ? `${item.title}: done` : `Mark ${item.title} done`
+                }
                 aria-pressed={isDone}
                 onClick={() => onTick(item, !isDone)}
                 disabled={!manual && isDone}
               >
-                {isDone ? '✓' : n + 1}
+                {isDone ? "✓" : n + 1}
               </button>
-              <button className="flow__body" onClick={() => (manual ? onTick(item, !isDone) : onRun(item))}>
+              <button
+                className="flow__body"
+                onClick={() => (manual ? onTick(item, !isDone) : onRun(item))}
+              >
                 <span className="flow__title">
                   {item.title}
                   {!manual && !isDone && <span className="flow__go"> ›</span>}
@@ -53,16 +73,28 @@ function Section({ title, items, done, details, onRun, onTick }: { title: string
               <span className="flow__min" data-numeric>
                 {item.minutes} min
               </span>
-              {(details[item.id]?.length ?? 0) > 0 && (
-                <details className="flow__more">
-                  <summary>Details</summary>
-                  <ul>
-                    {details[item.id]!.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+              <div className="flow__extras">
+                {item.swap && !isDone && (
+                  <button
+                    className="flow__swap"
+                    onClick={() =>
+                      onRun({ ...item, action: item.swap!.action })
+                    }
+                  >
+                    {item.swap.label} ›
+                  </button>
+                )}
+                {(details[item.id]?.length ?? 0) > 0 && (
+                  <details className="flow__more">
+                    <summary>Details</summary>
+                    <ul>
+                      {details[item.id]!.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
             </li>
           );
         })}
@@ -78,8 +110,22 @@ export function DailyFlow({ today, onRun, onTick }: DailyFlowProps) {
     <section className="flow" aria-label="Today's order">
       <h2 className="flow__heading">Today’s order</h2>
       {flow.note && <p className="flow__note">{flow.note}</p>}
-      <Section title="Morning" items={flow.am} done={done} details={today.details} onRun={onRun} onTick={onTick} />
-      <Section title={flow.pmTitle} items={flow.pm} done={done} details={today.details} onRun={onRun} onTick={onTick} />
+      <Section
+        title="Morning"
+        items={flow.am}
+        done={done}
+        details={today.details}
+        onRun={onRun}
+        onTick={onTick}
+      />
+      <Section
+        title={flow.pmTitle}
+        items={flow.pm}
+        done={done}
+        details={today.details}
+        onRun={onRun}
+        onTick={onTick}
+      />
     </section>
   );
 }

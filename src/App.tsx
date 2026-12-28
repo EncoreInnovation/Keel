@@ -51,6 +51,8 @@ import { ymd, type DDSlot } from './programs/digDeeper';
 import {
   DEFAULT_STAIR_BASE,
   ROPE_CUES,
+  ROWER_CUES,
+  rowerSession,
   ropeSession,
   SAUNA_GUIDANCE,
   saunaSession,
@@ -389,7 +391,9 @@ export default function App() {
         ? stairSession(pick.number, profile?.stairBaseLevel)
         : pick.kind === 'rope'
           ? ropeSession(pick.number)
-          : saunaSession(pick.number);
+          : pick.kind === 'rower'
+            ? rowerSession(pick.number)
+            : saunaSession(pick.number);
     setFinisher({ pick, session, replacesSlot });
     setScreen('finisher');
   }
@@ -530,7 +534,14 @@ export default function App() {
                   const a = item.action;
                   if (a.kind === 'pillar') openPillar(a.pillar, a.focus);
                   else if (a.kind === 'finisher') {
-                    const number = a.finisher === 'stairs' ? todayFlow.stairNumber : a.finisher === 'rope' ? todayFlow.ropeNumber : todayFlow.saunaVisits;
+                    const number =
+                      a.finisher === 'stairs'
+                        ? todayFlow.stairNumber
+                        : a.finisher === 'rope'
+                          ? todayFlow.ropeNumber
+                          : a.finisher === 'rower'
+                            ? todayFlow.rowerNumber
+                            : todayFlow.saunaVisits;
                     openFinisher({ kind: a.finisher, number, steadyMinutes: a.steadyMinutes });
                   } else if (a.kind === 'max30' && todayFlow.max30) {
                     const workout = todayFlow.max30;
@@ -731,6 +742,8 @@ export default function App() {
     const notes =
       finisher.pick.kind === 'rope'
         ? ROPE_CUES
+        : finisher.pick.kind === 'rower'
+          ? ROWER_CUES
         : finisher.pick.kind === 'sauna'
           ? SAUNA_GUIDANCE
           : finisher.session.number === 1
