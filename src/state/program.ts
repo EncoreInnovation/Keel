@@ -7,7 +7,7 @@ import { CATALOG } from '../../catalog/exercises';
 import { recoveryAt } from '../engine/recovery';
 import type { ConditioningLog, Exercise, Gym, Muscle, MuscleMap, ProgramSettings, UserProfile } from '../engine/types';
 import type { ProgramDay } from './recommendations';
-import { computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, parseYmd, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
+import { cheatSheet, computeDDPlan, DD_BY_ID, DEFAULT_DD_SETTINGS, parseYmd, ymd, type DDLog, type DDPlan } from '../programs/digDeeper';
 import { flowDetails } from '../programs/flowDetails';
 import { styleDef } from '../programs/physique';
 import { dailyFlow, type DailyFlow } from '../programs/push';
@@ -169,6 +169,25 @@ export function writeFlowTick(date: string, id: string, done: boolean): Set<stri
   return ticks;
 }
 
+const CHEAT_TICKS = (date: string, slotId: string) => `colossus.cheat.${date}.${slotId}`;
+
+/** Moves ticked off on today's cheat sheet. */
+export function readCheatTicks(date: string, slotId: string): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(CHEAT_TICKS(date, slotId)) ?? '[]') as string[];
+  } catch {
+    return [];
+  }
+}
+
+export function writeCheatTicks(date: string, slotId: string, ticks: string[]): void {
+  try {
+    localStorage.setItem(CHEAT_TICKS(date, slotId), JSON.stringify(ticks));
+  } catch {
+    // Private mode: ticks last until the app closes.
+  }
+}
+
 export interface TodayFlow {
   flow: DailyFlow;
   done: Set<string>;
@@ -253,7 +272,8 @@ export async function loadFlow(state: ProgramState, gym: Gym, profile: UserProfi
   mark('shiftprep', pillarCount('shiftprep') > 0);
   mark('unwind', pillarCount('unwind') > 0);
 
-  const ctx = { bodyweightLb, stairBase: base, stairNumber, ropeNumber, rowerNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper', addOn: styleDef(profile.physiqueStyle).addOn };
+  const ddToday = state.plan.today?.workoutId ?? state.plan.loggedToday.find((l) => l.slotId)?.performedWorkoutId;
+  const ctx = { cheatSheet: ddToday ? cheatSheet(ddToday, state.logs) : undefined, bodyweightLb, stairBase: base, stairNumber, ropeNumber, rowerNumber, saunaVisits: visits, taper: flow.push?.phase.id === 'taper', addOn: styleDef(profile.physiqueStyle).addOn };
   const details = Object.fromEntries([...flow.am, ...flow.pm].map((item) => [item.id, flowDetails(item, ctx)]));
 
   return { flow, done, max30, stairNumber, ropeNumber, rowerNumber, saunaVisits: visits, details, bodyweightLb };

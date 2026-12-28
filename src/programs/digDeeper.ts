@@ -445,3 +445,54 @@ export function newBests(rows: DDExerciseRow[] | undefined, history: DDLog[]): N
   }
   return out;
 }
+
+export interface CheatRow {
+  exercise: string;
+  weight?: number;
+  reps?: number;
+  sets?: number;
+  side?: 'both' | 'left' | 'right';
+  /** Heaviest weight ever logged for this exercise, in any workout. */
+  best?: number;
+}
+
+const exerciseKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * Your moves for a workout, from the last time you logged it — a cheat sheet
+ * to train from with no video. Built only from your own logs, so it's empty
+ * the first time through.
+ */
+export function cheatSheet(workoutId: string, logs: DDLog[]): CheatRow[] {
+  const last = logs
+    .filter((l) => l.performedWorkoutId === workoutId && l.rows?.some((r) => r.exercise.trim()))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+    .at(-1);
+  if (!last) return [];
+  const best = new Map<string, number>();
+  for (const l of logs)
+    for (const r of l.rows ?? []) {
+      if (r.weight === undefined || !r.exercise.trim()) continue;
+      const k = exerciseKey(r.exercise);
+      best.set(k, Math.max(best.get(k) ?? 0, r.weight));
+    }
+  return last
+    .rows!.filter((r) => r.exercise.trim())
+    .map((r) => ({ exercise: r.exercise.trim(), weight: r.weight, reps: r.reps, sets: r.sets, side: r.side, best: best.get(exerciseKey(r.exercise)) }));
+}
+
+/** "15 lb × 12 · 3 sets" — whatever was logged. */
+export function cheatLine(r: CheatRow): string {
+  const parts = [r.weight !== undefined ? `${r.weight} lb` : undefined, r.reps !== undefined ? `× ${r.reps}` : undefined].filter(Boolean).join(' ');
+  const sets = r.sets !== undefined ? `${r.sets} sets` : undefined;
+  const side = r.side && r.side !== 'both' ? `${r.side} side` : undefined;
+  return [parts || undefined, sets, side].filter(Boolean).join(' · ') || 'no numbers logged';
+}
+
+/** What to aim for today. */
+export function nextStep(r: CheatRow): string {
+  if (r.weight === undefined) return 'Log the weight this time.';
+  const step = r.weight < 20 ? 2.5 : 5;
+  const best = r.best !== undefined && r.best > r.weight ? ` Your best is ${r.best} lb.` : '';
+  return `If every rep was clean last time, try ${r.weight + step}–${r.weight + 2 * step} lb.${best}`;
+}

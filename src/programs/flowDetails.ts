@@ -25,6 +25,7 @@ import {
   stairSteady,
   type FinisherSession,
 } from './finishers';
+import { cheatLine, type CheatRow } from './digDeeper';
 import { STYLES, type AddOn } from './physique';
 import type { FlowItem } from './push';
 
@@ -41,6 +42,8 @@ export interface DetailContext {
   taper?: boolean;
   /** The physique style's Tue/Thu add-on. */
   addOn?: AddOn;
+  /** Your moves from the last time you did today's Dig Deeper workout. */
+  cheatSheet?: CheatRow[];
 }
 
 export function clock(seconds: number): string {
@@ -147,6 +150,7 @@ export function flowDetails(item: FlowItem, ctx: DetailContext): string[] {
 
   if (a.kind === 'dd') {
     return [
+      ...(ctx.cheatSheet?.length ? ctx.cheatSheet.map((r) => `Last time: ${r.exercise} — ${cheatLine(r)}`) : []),
       'Weight: a load where the last 2 reps of each set are hard but clean. Can do 3+ more? Go up next time.',
       'Tempo: control the lowering for about 2 seconds, then drive up. Full range beats heavier.',
       'Rest: follow the video. Pause it for 15 more seconds if your form is slipping.',

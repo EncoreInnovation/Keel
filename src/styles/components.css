@@ -3453,3 +3453,98 @@ textarea.food__input {
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
+
+/* Cheat sheet — on the purple hero card, so dark text on translucent black. */
+.cheat {
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.16);
+  padding: var(--s2) var(--s3);
+  color: var(--on-accent);
+}
+
+.cheat summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cheat summary::-webkit-details-marker {
+  display: none;
+}
+
+.cheat summary::after {
+  content: ' ▾';
+}
+
+.cheat[open] summary::after {
+  content: ' ▴';
+}
+
+.cheat__empty {
+  margin: 0 0 var(--s2);
+  font-size: var(--fs-sm);
+}
+
+.cheat__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cheat__row {
+  width: 100%;
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s2) 0;
+  border-top: 1px solid rgba(10, 0, 20, 0.2);
+  color: inherit;
+  text-align: left;
+}
+
+.cheat__check {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--on-accent);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.cheat__row--done .cheat__check {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+
+.cheat__row--done .cheat__name {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.cheat__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cheat__name {
+  font-weight: 700;
+}
+
+.cheat__last,
+.cheat__next {
+  font-size: var(--fs-sm);
+}
+
+.cheat__next {
+  opacity: 0.8;
+}

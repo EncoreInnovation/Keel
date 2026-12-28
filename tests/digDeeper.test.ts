@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cheatLine,
+  cheatSheet,
+  nextStep,
   computeDDPlan,
   DD_BY_ID,
   ddRoadmap,
@@ -119,5 +122,31 @@ describe('Dig Deeper roadmap', () => {
     expect(weeks.find((w) => w.events.includes('Thanksgiving'))!.week).toBe(5);
     expect(weeks.find((w) => w.events.includes('Christmas'))!.week).toBe(9);
     expect(weeks.at(-1)!.end).toBe('2027-01-17');
+  });
+});
+
+describe('cheat sheet', () => {
+  const log = (id: string, date: string, workout: string, rows: DDLog['rows'], createdAt = 1): DDLog => ({ id, date, type: 'completed', performedWorkoutId: workout, rows, createdAt });
+  const logs = [
+    log('a', '2026-12-28', 'dc1', [{ exercise: 'Lateral raise', weight: 15, reps: 12, sets: 3 }, { exercise: 'Single-arm row', weight: 40, reps: 10, sets: 3, side: 'left' }]),
+    log('b', '2026-12-29', 'dc2', [{ exercise: 'lateral raise', weight: 20, reps: 10 }]),
+    log('c', '2026-12-21', 'dc1', [{ exercise: 'Old move', weight: 10 }]),
+  ];
+
+  it('takes the last log of the same workout, in order, with your best weight from any workout', () => {
+    const rows = cheatSheet('dc1', logs);
+    expect(rows.map((r) => r.exercise)).toEqual(['Lateral raise', 'Single-arm row']);
+    expect(rows[0]).toMatchObject({ weight: 15, reps: 12, sets: 3, best: 20 });
+    expect(cheatLine(rows[1]!)).toBe('40 lb × 10 · 3 sets · left side');
+  });
+
+  it('is empty the first time through', () => {
+    expect(cheatSheet('dc3', logs)).toEqual([]);
+  });
+
+  it('says what to aim for', () => {
+    expect(nextStep({ exercise: 'Lateral raise', weight: 15, best: 20 })).toBe('If every rep was clean last time, try 17.5–20 lb. Your best is 20 lb.');
+    expect(nextStep({ exercise: 'Row', weight: 40 })).toBe('If every rep was clean last time, try 45–50 lb.');
+    expect(nextStep({ exercise: 'Plank' })).toBe('Log the weight this time.');
   });
 });

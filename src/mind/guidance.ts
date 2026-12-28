@@ -14,6 +14,12 @@ export interface Tip {
 
 export const COACHING_TIPS: Tip[] = [
   {
+    id: 'c-screenless',
+    title: 'Training without a screen',
+    body: 'Your phone is enough. The cheat sheet on the Dig Deeper card shows every move you logged last time with the weight, reps and what to aim for — tick them off as you go, then Log it. On the stairs and rower, earbuds and the voice coach call each segment so the phone can stay in your pocket. With the Windows tablet: open DIG DEEPER Central in Edge, press Win + ← to snap it left, and put COLOSSUS on the right half.',
+    source: 'COLOSSUS',
+  },
+  {
     id: 'c-rowing',
     title: 'Rowing vs stairs',
     body: 'Both burn fat; at your weight the stairs burn a little more a minute, rowing a little less but works the back, arms and core too. They take turns after Dig Deeper: upper-body days climb (back and arms are spent), lower-body days row (legs are spent, and rowing spreads the work with no stepping). Swap any day — row when your calves or feet are beat after a shift, climb when your lower back is tired. On the rower, damper 3–5: legs, body, arms; then arms, body, legs.',

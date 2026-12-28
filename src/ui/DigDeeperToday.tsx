@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import type { Gym, Muscle, UserProfile } from '../engine/types';
 import {
   BODI_URL,
+  cheatSheet,
   COLLECTIONS,
   DD_BY_ID,
   DD_CENTRAL_URL,
@@ -22,6 +23,7 @@ import {
 import { finisherPicks, loadFlow, writeFlowTick, type FinisherPick, type ProgramState, type TodayFlow } from '../state/program';
 import type { FlowItem } from '../programs/push';
 import { DailyFlow } from './DailyFlow';
+import { CheatSheet } from './CheatSheet';
 import { MUSCLE_LABEL } from './RecoveryMap';
 
 const TIMER_KEY = 'colossus.ddTimer';
@@ -203,8 +205,10 @@ export function DigDeeperToday({ program, readiness, gym, profile, onOpenRoadmap
             <a href={BODI_URL} target="_blank" rel="noopener noreferrer">
               BODi app
             </a>
-            ). Come back here to log.
+            ). Windows tablet: snap the video to one half (Win + ←) and this app to the other. iPhone: play the video full screen, then swipe home —
+            if it floats, this app works underneath. No video? Train from the cheat sheet.
           </p>
+          <CheatSheet rows={cheatSheet(workout.id, program.logs)} date={ymd(new Date(now))} slotId={slot.id} />
 
           <div className="dd-card__alts">
             {shorts.length > 0 && (

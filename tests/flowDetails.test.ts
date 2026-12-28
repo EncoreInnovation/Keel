@@ -59,6 +59,12 @@ describe('details under each step', () => {
     expect(flowDetails(item('cooldown-am'), ctx).join(' ')).not.toContain('Energy patch');
   });
 
+  it('lists last time’s moves under Dig Deeper when there are some', () => {
+    const lines = flowDetails(item('dd'), { ...ctx, cheatSheet: [{ exercise: 'Lateral raise', weight: 15, reps: 12, sets: 3 }] });
+    expect(lines[0]).toBe('Last time: Lateral raise — 15 lb × 12 · 3 sets');
+    expect(flowDetails(item('dd'), ctx)[0]).toMatch(/^Weight:/);
+  });
+
   it('formats times', () => {
     expect(clock(45)).toBe('45 s');
     expect(clock(180)).toBe('3 min');

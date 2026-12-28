@@ -11,7 +11,7 @@
 
 import { useMemo, useState } from 'react';
 import { DD_BY_ID, ymd, type DDExerciseRow, type DDLog, type DDSlot } from '../programs/digDeeper';
-import type { WorkoutLogInput } from '../state/program';
+import { readCheatTicks, type WorkoutLogInput } from '../state/program';
 
 interface RowDraft {
   exercise: string;
@@ -57,11 +57,15 @@ export function DigDeeperLog({ slot, mode, performedWorkoutId, logs, initialMinu
   const [date, setDate] = useState(today);
   const [minutes, setMinutes] = useState(String(initialMinutes ?? performed.minutes));
   const [effort, setEffort] = useState('7');
-  const [rows, setRows] = useState<RowDraft[]>(() =>
-    last?.rows?.length
-      ? last.rows.map((r) => ({ exercise: r.exercise, weight: '', reps: '', sets: '', side: r.side ?? 'both', prev: r }))
-      : [{ exercise: '', weight: '', reps: '', sets: '', side: 'both' }],
-  );
+  const [rows, setRows] = useState<RowDraft[]>(() => {
+    if (!last?.rows?.length) return [{ exercise: '', weight: '', reps: '', sets: '', side: 'both' }];
+    // Moves ticked off on today's cheat sheet come first — they're the ones you just did.
+    const ticked = readCheatTicks(ymd(new Date()), slot.id);
+    const order = (r: DDExerciseRow) => (ticked.includes(r.exercise.trim()) ? 0 : 1);
+    return [...last.rows]
+      .sort((a, b) => order(a) - order(b))
+      .map((r) => ({ exercise: r.exercise, weight: '', reps: '', sets: '', side: r.side ?? 'both', prev: r }));
+  });
   const [pain, setPain] = useState('');
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
